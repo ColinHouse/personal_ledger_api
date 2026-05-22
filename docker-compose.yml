@@ -10,7 +10,7 @@ services:
     environment:
       MYSQL_HOST: mysql
       MYSQL_PORT: 3306
-      MYSQL_DATABASE: newdatabase2026
+      MYSQL_DATABASE: cash_management
       MYSQL_USERNAME: root
       MYSQL_PASSWORD: 123456
       REDIS_HOST: redis
@@ -27,7 +27,7 @@ services:
     container_name: springboot-demo-mysql
     environment:
       MYSQL_ROOT_PASSWORD: 123456
-      MYSQL_DATABASE: newdatabase2026
+      MYSQL_DATABASE: cash_management
       TZ: Asia/Tokyo
     ports:
       - "3307:3306"
