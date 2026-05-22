@@ -88,3 +88,43 @@ Content-Type: application/json
 
 ### Categories 5. 删除分类
 DELETE http://localhost:9091/api/ledger/categories/1?userId=1
+
+### Transactions 1. 分页/条件查询流水
+GET http://localhost:9091/api/ledger/transactions?userId=1&pageNum=1&pageSize=10&startDate=2026-05-01&endDate=2026-05-31&type=EXPENSE&categoryId=3&accountId=1
+
+### Transactions 1.1 按关键词查询流水
+GET http://localhost:9091/api/ledger/transactions?userId=1&pageNum=1&pageSize=10&keyword=午饭
+
+### Transactions 2. 查询流水详情
+GET http://localhost:9091/api/ledger/transactions/1?userId=1
+
+### Transactions 3. 新增流水
+POST http://localhost:9091/api/ledger/transactions
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "accountId": 1,
+  "categoryId": 3,
+  "type": "EXPENSE",
+  "amount": 850.00,
+  "transactionDate": "2026-05-02",
+  "description": "午饭"
+}
+
+### Transactions 4. 修改流水
+PUT http://localhost:9091/api/ledger/transactions/1
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "accountId": 1,
+  "categoryId": 3,
+  "type": "EXPENSE",
+  "amount": 900.00,
+  "transactionDate": "2026-05-02",
+  "description": "午饭更新"
+}
+
+### Transactions 5. 删除流水
+DELETE http://localhost:9091/api/ledger/transactions/1?userId=1

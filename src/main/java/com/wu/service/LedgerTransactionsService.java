@@ -2,6 +2,11 @@ package com.wu.service;
 
 import com.wu.domain.LedgerTransactions;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.wu.dto.transactions.LedgerTransactionsCreateRequestDto;
+import com.wu.dto.transactions.LedgerTransactionsQueryRequestDto;
+import com.wu.dto.transactions.LedgerTransactionsUpdateRequestDto;
+import com.wu.util.PageResult;
+import com.wu.vo.LedgerTransactionsVo;
 
 /**
 * @author wu
@@ -10,4 +15,13 @@ import com.baomidou.mybatisplus.extension.service.IService;
 */
 public interface LedgerTransactionsService extends IService<LedgerTransactions> {
 
+    PageResult<LedgerTransactionsVo> pageTransactions(LedgerTransactionsQueryRequestDto request);
+
+    LedgerTransactionsVo getTransaction(Long id, Long userId);
+
+    Long createTransaction(LedgerTransactionsCreateRequestDto request);
+
+    void updateTransaction(Long id, LedgerTransactionsUpdateRequestDto request);
+
+    void deleteTransaction(Long id, Long userId);
 }

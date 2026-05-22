@@ -1,7 +1,11 @@
 package com.wu.mapper;
 
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.wu.domain.LedgerTransactions;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.wu.dto.transactions.LedgerTransactionsQueryRequestDto;
+import com.wu.vo.LedgerTransactionsVo;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -11,6 +15,14 @@ import org.apache.ibatis.annotations.Param;
 * @Entity com.wu.domain.LedgerTransactions
 */
 public interface LedgerTransactionsMapper extends BaseMapper<LedgerTransactions> {
+
+    IPage<LedgerTransactionsVo> selectTransactionPage(
+            Page<LedgerTransactionsVo> page,
+            @Param("query") LedgerTransactionsQueryRequestDto query);
+
+    LedgerTransactionsVo selectTransactionDetail(
+            @Param("id") Long id,
+            @Param("userId") Long userId);
 
     Long countActiveByUserIdAndAccountId(
             @Param("userId") Long userId,
