@@ -2,6 +2,10 @@ package com.wu.service;
 
 import com.wu.domain.Categories;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.wu.dto.categories.CategoriesCreateRequestDto;
+import com.wu.dto.categories.CategoriesUpdateRequestDto;
+import com.wu.vo.CategoriesVo;
+import java.util.List;
 
 /**
 * @author wu
@@ -10,4 +14,13 @@ import com.baomidou.mybatisplus.extension.service.IService;
 */
 public interface CategoriesService extends IService<Categories> {
 
+    List<CategoriesVo> listCategories(Long userId, String type);
+
+    CategoriesVo getCategory(Long id, Long userId);
+
+    CategoriesVo createCategory(CategoriesCreateRequestDto request);
+
+    CategoriesVo updateCategory(Long id, CategoriesUpdateRequestDto request);
+
+    void deleteCategory(Long id, Long userId);
 }

@@ -50,3 +50,41 @@ Content-Type: application/json
 
 ### Accounts 5. 删除账户
 DELETE http://localhost:9091/api/ledger/accounts/1?userId=1
+
+### Categories 1. 查询分类列表
+GET http://localhost:9091/api/ledger/categories?userId=1
+
+### Categories 1.1 按类型查询分类列表
+GET http://localhost:9091/api/ledger/categories?userId=1&type=EXPENSE
+
+### Categories 2. 查询分类详情
+GET http://localhost:9091/api/ledger/categories/1?userId=1
+
+### Categories 3. 新增分类
+POST http://localhost:9091/api/ledger/categories
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "name": "食费",
+  "type": "EXPENSE",
+  "icon": "food",
+  "sortOrder": 10,
+  "remark": "日常饮食"
+}
+
+### Categories 4. 修改分类
+PUT http://localhost:9091/api/ledger/categories/1
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "name": "餐饮",
+  "type": "EXPENSE",
+  "icon": "food",
+  "sortOrder": 20,
+  "remark": "更新后的餐饮分类"
+}
+
+### Categories 5. 删除分类
+DELETE http://localhost:9091/api/ledger/categories/1?userId=1

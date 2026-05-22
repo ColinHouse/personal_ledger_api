@@ -2,6 +2,7 @@ package com.wu.mapper;
 
 import com.wu.domain.MonthlyBudgets;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
 * @author wu
@@ -11,6 +12,9 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 */
 public interface MonthlyBudgetsMapper extends BaseMapper<MonthlyBudgets> {
 
+    Long countActiveByUserIdAndCategoryId(
+            @Param("userId") Long userId,
+            @Param("categoryId") Long categoryId);
 }
 
 

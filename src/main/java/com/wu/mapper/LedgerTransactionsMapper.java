@@ -15,6 +15,10 @@ public interface LedgerTransactionsMapper extends BaseMapper<LedgerTransactions>
     Long countActiveByUserIdAndAccountId(
             @Param("userId") Long userId,
             @Param("accountId") Long accountId);
+
+    Long countActiveByUserIdAndCategoryId(
+            @Param("userId") Long userId,
+            @Param("categoryId") Long categoryId);
 }
 
 

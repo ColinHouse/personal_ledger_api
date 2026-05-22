@@ -33,4 +33,12 @@
           AND account_id = #{accountId}
           AND is_delete = 0
     </select>
+
+    <select id="countActiveByUserIdAndCategoryId" resultType="java.lang.Long">
+        SELECT COUNT(1)
+        FROM ledger_transactions
+        WHERE user_id = #{userId}
+          AND category_id = #{categoryId}
+          AND is_delete = 0
+    </select>
 </mapper>
