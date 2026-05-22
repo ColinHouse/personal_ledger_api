@@ -10,10 +10,12 @@ import com.wu.domain.LedgerTransactions;
 import com.wu.dto.transactions.LedgerTransactionsCreateRequestDto;
 import com.wu.dto.transactions.LedgerTransactionsQueryRequestDto;
 import com.wu.dto.transactions.LedgerTransactionsUpdateRequestDto;
+import com.wu.exception.BusinessException;
 import com.wu.mapper.AccountsMapper;
 import com.wu.mapper.CategoriesMapper;
 import com.wu.mapper.LedgerTransactionsMapper;
 import com.wu.service.LedgerTransactionsService;
+import com.wu.util.ErrorEnum;
 import com.wu.util.PageResult;
 import com.wu.vo.LedgerTransactionsVo;
 import java.math.BigDecimal;
@@ -89,7 +91,7 @@ public class LedgerTransactionsServiceImpl extends ServiceImpl<LedgerTransaction
         validateUserId(userId);
         LedgerTransactionsVo vo = ledgerTransactionsMapper.selectTransactionDetail(id, userId);
         if (vo == null) {
-            throw new IllegalArgumentException("transaction not found");
+            throw new BusinessException(ErrorEnum.NOT_FOUND, "流水不存在");
         }
         return vo;
     }
@@ -185,7 +187,7 @@ public class LedgerTransactionsServiceImpl extends ServiceImpl<LedgerTransaction
                 .eq(LedgerTransactions::getUserId, userId)
                 .eq(LedgerTransactions::getIsDelete, NOT_DELETED), false);
         if (transaction == null) {
-            throw new IllegalArgumentException("transaction not found");
+            throw new BusinessException(ErrorEnum.NOT_FOUND, "流水不存在");
         }
         return transaction;
     }
@@ -196,7 +198,7 @@ public class LedgerTransactionsServiceImpl extends ServiceImpl<LedgerTransaction
                 .eq(Accounts::getUserId, userId)
                 .eq(Accounts::getIsDelete, NOT_DELETED));
         if (account == null) {
-            throw new IllegalArgumentException("account not found");
+            throw new BusinessException(ErrorEnum.NOT_FOUND, "账户不存在");
         }
         return account;
     }
@@ -207,10 +209,10 @@ public class LedgerTransactionsServiceImpl extends ServiceImpl<LedgerTransaction
                 .eq(Categories::getUserId, userId)
                 .eq(Categories::getIsDelete, NOT_DELETED));
         if (category == null) {
-            throw new IllegalArgumentException("category not found");
+            throw new BusinessException(ErrorEnum.NOT_FOUND, "分类不存在");
         }
         if (!transactionType.equals(category.getType())) {
-            throw new IllegalArgumentException("category type must match transaction type");
+            throw new BusinessException(ErrorEnum.PARAM_ERROR, "流水类型必须和分类类型一致");
         }
         return category;
     }

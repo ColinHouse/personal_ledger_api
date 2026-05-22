@@ -5,8 +5,12 @@ import com.wu.dto.accounts.AccountsUpdateRequestDto;
 import com.wu.service.AccountsService;
 import com.wu.util.AjaxResult;
 import com.wu.vo.AccountsVo;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,38 +24,40 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/ledger/accounts")
 @RequiredArgsConstructor
+@Validated
 public class AccountsController {
 
     private final AccountsService accountsService;
 
     @GetMapping
-    public AjaxResult<List<AccountsVo>> listAccounts(@RequestParam Long userId) {
+    public AjaxResult<List<AccountsVo>> listAccounts(
+            @RequestParam @NotNull(message = "userId不能为空") @Positive(message = "userId必须大于0") Long userId) {
         return AjaxResult.success(accountsService.listAccounts(userId));
     }
 
     @GetMapping("/{id}")
     public AjaxResult<AccountsVo> getAccount(
-            @PathVariable Long id,
-            @RequestParam Long userId) {
+            @PathVariable @Positive(message = "id必须大于0") Long id,
+            @RequestParam @NotNull(message = "userId不能为空") @Positive(message = "userId必须大于0") Long userId) {
         return AjaxResult.success(accountsService.getAccount(id, userId));
     }
 
     @PostMapping
-    public AjaxResult<AccountsVo> createAccount(@RequestBody AccountsCreateRequestDto request) {
+    public AjaxResult<AccountsVo> createAccount(@RequestBody @Valid AccountsCreateRequestDto request) {
         return AjaxResult.success(accountsService.createAccount(request));
     }
 
     @PutMapping("/{id}")
     public AjaxResult<AccountsVo> updateAccount(
-            @PathVariable Long id,
-            @RequestBody AccountsUpdateRequestDto request) {
+            @PathVariable @Positive(message = "id必须大于0") Long id,
+            @RequestBody @Valid AccountsUpdateRequestDto request) {
         return AjaxResult.success(accountsService.updateAccount(id, request));
     }
 
     @DeleteMapping("/{id}")
     public AjaxResult<Void> deleteAccount(
-            @PathVariable Long id,
-            @RequestParam Long userId) {
+            @PathVariable @Positive(message = "id必须大于0") Long id,
+            @RequestParam @NotNull(message = "userId不能为空") @Positive(message = "userId必须大于0") Long userId) {
         accountsService.deleteAccount(id, userId);
         return AjaxResult.success();
     }

@@ -2,6 +2,10 @@ package com.wu.service;
 
 import com.wu.domain.MonthlyBudgets;
 import com.baomidou.mybatisplus.extension.service.IService;
+import com.wu.dto.budgets.MonthlyBudgetsCreateRequestDto;
+import com.wu.dto.budgets.MonthlyBudgetsUpdateRequestDto;
+import com.wu.vo.MonthlyBudgetsVo;
+import java.util.List;
 
 /**
 * @author wu
@@ -10,4 +14,13 @@ import com.baomidou.mybatisplus.extension.service.IService;
 */
 public interface MonthlyBudgetsService extends IService<MonthlyBudgets> {
 
+    List<MonthlyBudgetsVo> listBudgets(Long userId, String budgetMonth);
+
+    MonthlyBudgetsVo getBudget(Long id, Long userId);
+
+    MonthlyBudgetsVo createBudget(MonthlyBudgetsCreateRequestDto request);
+
+    MonthlyBudgetsVo updateBudget(Long id, MonthlyBudgetsUpdateRequestDto request);
+
+    void deleteBudget(Long id, Long userId);
 }

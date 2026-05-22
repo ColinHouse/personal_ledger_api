@@ -5,10 +5,12 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.wu.domain.Categories;
 import com.wu.dto.categories.CategoriesCreateRequestDto;
 import com.wu.dto.categories.CategoriesUpdateRequestDto;
+import com.wu.exception.BusinessException;
 import com.wu.mapper.CategoriesMapper;
 import com.wu.mapper.LedgerTransactionsMapper;
 import com.wu.mapper.MonthlyBudgetsMapper;
 import com.wu.service.CategoriesService;
+import com.wu.util.ErrorEnum;
 import com.wu.vo.CategoriesVo;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -127,11 +129,11 @@ public class CategoriesServiceImpl extends ServiceImpl<CategoriesMapper, Categor
         Categories category = getActiveCategory(id, userId);
         Long transactionCount = ledgerTransactionsMapper.countActiveByUserIdAndCategoryId(userId, id);
         if (transactionCount != null && transactionCount > 0) {
-            throw new IllegalArgumentException("category has ledger transactions and cannot be deleted");
+            throw new BusinessException(ErrorEnum.BUSINESS_ERROR, "该分类下存在流水，不能删除");
         }
         Long budgetCount = monthlyBudgetsMapper.countActiveByUserIdAndCategoryId(userId, id);
         if (budgetCount != null && budgetCount > 0) {
-            throw new IllegalArgumentException("category has monthly budgets and cannot be deleted");
+            throw new BusinessException(ErrorEnum.BUSINESS_ERROR, "该分类下存在预算，不能删除");
         }
         category.setIsDelete(DELETED);
         category.setUpdateUser(userId);
@@ -147,7 +149,7 @@ public class CategoriesServiceImpl extends ServiceImpl<CategoriesMapper, Categor
                 .eq(Categories::getUserId, userId)
                 .eq(Categories::getIsDelete, NOT_DELETED), false);
         if (category == null) {
-            throw new IllegalArgumentException("category not found");
+            throw new BusinessException(ErrorEnum.NOT_FOUND, "分类不存在");
         }
         return category;
     }
@@ -162,7 +164,7 @@ public class CategoriesServiceImpl extends ServiceImpl<CategoriesMapper, Categor
             queryWrapper.ne(Categories::getId, currentId);
         }
         if (count(queryWrapper) > 0) {
-            throw new IllegalArgumentException("category name and type already exists");
+            throw new BusinessException(ErrorEnum.BUSINESS_ERROR, "同一用户下已存在相同名称和类型的分类");
         }
     }
 

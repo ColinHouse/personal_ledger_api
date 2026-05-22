@@ -5,9 +5,11 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.wu.domain.Accounts;
 import com.wu.dto.accounts.AccountsCreateRequestDto;
 import com.wu.dto.accounts.AccountsUpdateRequestDto;
+import com.wu.exception.BusinessException;
 import com.wu.mapper.AccountsMapper;
 import com.wu.mapper.LedgerTransactionsMapper;
 import com.wu.service.AccountsService;
+import com.wu.util.ErrorEnum;
 import com.wu.vo.AccountsVo;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -119,7 +121,7 @@ public class AccountsServiceImpl extends ServiceImpl<AccountsMapper, Accounts>
         Accounts account = getActiveAccount(id, userId);
         Long usedCount = ledgerTransactionsMapper.countActiveByUserIdAndAccountId(userId, id);
         if (usedCount != null && usedCount > 0) {
-            throw new IllegalArgumentException("account has ledger transactions and cannot be deleted");
+            throw new BusinessException(ErrorEnum.BUSINESS_ERROR, "该账户下存在流水，不能删除");
         }
         account.setIsDelete(DELETED);
         account.setUpdateUser(userId);
@@ -135,7 +137,7 @@ public class AccountsServiceImpl extends ServiceImpl<AccountsMapper, Accounts>
                 .eq(Accounts::getUserId, userId)
                 .eq(Accounts::getIsDelete, NOT_DELETED), false);
         if (account == null) {
-            throw new IllegalArgumentException("account not found");
+            throw new BusinessException(ErrorEnum.NOT_FOUND, "账户不存在");
         }
         return account;
     }
@@ -185,7 +187,6 @@ public class AccountsServiceImpl extends ServiceImpl<AccountsMapper, Accounts>
         return vo;
     }
 }
-
 
 
 

@@ -2,6 +2,8 @@ package com.wu.mapper;
 
 import com.wu.domain.MonthlyBudgets;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.wu.vo.MonthlyBudgetsVo;
+import java.util.List;
 import org.apache.ibatis.annotations.Param;
 
 /**
@@ -11,6 +13,14 @@ import org.apache.ibatis.annotations.Param;
 * @Entity com.wu.domain.MonthlyBudgets
 */
 public interface MonthlyBudgetsMapper extends BaseMapper<MonthlyBudgets> {
+
+    List<MonthlyBudgetsVo> selectBudgetList(
+            @Param("userId") Long userId,
+            @Param("budgetMonth") String budgetMonth);
+
+    MonthlyBudgetsVo selectBudgetDetail(
+            @Param("id") Long id,
+            @Param("userId") Long userId);
 
     Long countActiveByUserIdAndCategoryId(
             @Param("userId") Long userId,

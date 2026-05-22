@@ -36,26 +36,31 @@ public class AjaxResult<T> {
     // 因为是静态方法，所以不论类是否存在，这个方法都会一直存在，所以必须表明类型<T>
     // 1. 成功且带有数据
     public static <T> AjaxResult<T> success(T data) {
-        return new AjaxResult<>(ErrorEnum.SUCCESS.getCode(), ErrorEnum.SUCCESS.getMsg(), data);
+        return new AjaxResult<>(ErrorEnum.SUCCESS.getCode(), ErrorEnum.SUCCESS.getMessage(), data);
     }
 
     // 2. 成功但不带数据 (例如只返回一个"删除成功"的提示)
     public static <T> AjaxResult<T> success() {
-        return new AjaxResult<>(ErrorEnum.SUCCESS.getCode(), ErrorEnum.SUCCESS.getMsg(), null);
+        return new AjaxResult<>(ErrorEnum.SUCCESS.getCode(), ErrorEnum.SUCCESS.getMessage(), null);
     }
 
     // 3. 失败并带有自定义错误信息
     public static <T> AjaxResult<T> error(String msg) {
-        return new AjaxResult<>(ErrorEnum.ERROR.getCode(), msg, null);
+        return new AjaxResult<>(ErrorEnum.SYSTEM_ERROR.getCode(), msg, null);
     }
 
     // 4. 根据枚举返回错误信息
     public static <T> AjaxResult<T> error(ErrorEnum errorEnum) {
-        return new AjaxResult<>(errorEnum.getCode(), errorEnum.getMsg(), null);
+        return new AjaxResult<>(errorEnum.getCode(), errorEnum.getMessage(), null);
     }
 
     // 5. 根据枚举状态码返回自定义错误信息
     public static <T> AjaxResult<T> error(ErrorEnum errorEnum, String msg) {
         return new AjaxResult<>(errorEnum.getCode(), msg, null);
+    }
+
+    // 6. 自定义错误码和错误信息
+    public static <T> AjaxResult<T> error(Integer code, String msg) {
+        return new AjaxResult<>(code, msg, null);
     }
 }

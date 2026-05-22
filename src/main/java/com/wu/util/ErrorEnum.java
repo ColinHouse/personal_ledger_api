@@ -4,17 +4,25 @@ import lombok.Getter;
 
 @Getter
 public enum ErrorEnum {
-    SUCCESS(200, "操作成功"),
-    ERROR(500, "系统内部异常"),
-    UNAUTHORIZED(401, "暂未登录..."),
-    FORBIDDEN(403, "没有相关权限"),
-    VALIDATE_FAILED(400, "参数检验失败");
+    SUCCESS(200, "success"),
+    PARAM_ERROR(400, "参数错误"),
+    VALIDATE_FAILED(400, "参数错误"),
+    UNAUTHORIZED(401, "未登录"),
+    FORBIDDEN(403, "无权限"),
+    NOT_FOUND(404, "数据不存在"),
+    BUSINESS_ERROR(50001, "业务异常"),
+    SYSTEM_ERROR(500, "系统错误"),
+    ERROR(500, "系统错误");
 
     private final Integer code;
-    private final String msg;
+    private final String message;
 
-    private ErrorEnum(Integer code, String msg) {
+    ErrorEnum(Integer code, String message) {
         this.code = code;
-        this.msg = msg;
+        this.message = message;
+    }
+
+    public String getMsg() {
+        return message;
     }
 }
