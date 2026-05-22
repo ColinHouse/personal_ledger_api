@@ -15,3 +15,38 @@ GET http://localhost:9091/api/ledger/statistics/account-balances?userId=1
 
 ### 6.4 预算使用情况
 GET http://localhost:9091/api/ledger/statistics/budget-usages?userId=1&budgetMonth=2026-05
+
+### Accounts 1. 查询账户列表
+GET http://localhost:9091/api/ledger/accounts?userId=1
+
+### Accounts 2. 查询账户详情
+GET http://localhost:9091/api/ledger/accounts/1?userId=1
+
+### Accounts 3. 新增账户
+POST http://localhost:9091/api/ledger/accounts
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "name": "现金",
+  "type": "CASH",
+  "initialBalance": 10000.00,
+  "currency": "JPY",
+  "remark": "日常现金账户"
+}
+
+### Accounts 4. 修改账户
+PUT http://localhost:9091/api/ledger/accounts/1
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "name": "现金钱包",
+  "type": "CASH",
+  "initialBalance": 12000.00,
+  "currency": "JPY",
+  "remark": "更新后的现金账户"
+}
+
+### Accounts 5. 删除账户
+DELETE http://localhost:9091/api/ledger/accounts/1?userId=1

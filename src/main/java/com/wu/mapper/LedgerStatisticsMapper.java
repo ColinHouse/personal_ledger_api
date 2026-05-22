@@ -24,5 +24,7 @@ public interface LedgerStatisticsMapper {
 
     List<BudgetUsageVo> selectBudgetUsages(
             @Param("userId") Long userId,
-            @Param("budgetMonth") String budgetMonth);
+            @Param("budgetMonth") String budgetMonth,
+            @Param("startDate") LocalDate startDate,
+            @Param("endDate") LocalDate endDate);
 }

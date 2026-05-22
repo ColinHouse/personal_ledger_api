@@ -2,6 +2,7 @@ package com.wu.mapper;
 
 import com.wu.domain.LedgerTransactions;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import org.apache.ibatis.annotations.Param;
 
 /**
 * @author wu
@@ -11,6 +12,9 @@ import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 */
 public interface LedgerTransactionsMapper extends BaseMapper<LedgerTransactions> {
 
+    Long countActiveByUserIdAndAccountId(
+            @Param("userId") Long userId,
+            @Param("accountId") Long accountId);
 }
 
 

@@ -35,7 +35,7 @@
     <select id="selectMonthlyTypeSummary" resultMap="MonthlyTypeSummaryResultMap">
         SELECT
             type,
-            SUM(amount) AS total_amount
+            COALESCE(SUM(amount), 0) AS total_amount
         FROM ledger_transactions
         WHERE user_id = #{userId}
           AND is_delete = 0
@@ -48,7 +48,7 @@
         SELECT
             c.id AS category_id,
             c.name AS category_name,
-            SUM(t.amount) AS total_amount
+            COALESCE(SUM(t.amount), 0) AS total_amount
         FROM ledger_transactions t
         JOIN categories c ON t.category_id = c.id
         WHERE t.user_id = #{userId}
@@ -66,14 +66,15 @@
             a.id AS account_id,
             a.name AS account_name,
             a.type AS account_type,
-            a.initial_balance,
-            a.initial_balance
+            COALESCE(a.initial_balance, 0) AS initial_balance,
+            COALESCE(a.initial_balance, 0)
               + COALESCE(SUM(CASE WHEN t.type = 'INCOME' THEN t.amount ELSE 0 END), 0)
               - COALESCE(SUM(CASE WHEN t.type = 'EXPENSE' THEN t.amount ELSE 0 END), 0)
               AS current_balance
         FROM accounts a
         LEFT JOIN ledger_transactions t
             ON a.id = t.account_id
+           AND t.user_id = a.user_id
            AND t.is_delete = 0
         WHERE a.user_id = #{userId}
           AND a.is_delete = 0
@@ -86,9 +87,9 @@
             b.budget_month,
             c.id AS category_id,
             c.name AS category_name,
-            b.amount AS budget_amount,
+            COALESCE(b.amount, 0) AS budget_amount,
             COALESCE(SUM(t.amount), 0) AS used_amount,
-            b.amount - COALESCE(SUM(t.amount), 0) AS remaining_amount
+            COALESCE(b.amount, 0) - COALESCE(SUM(t.amount), 0) AS remaining_amount
         FROM monthly_budgets b
         JOIN categories c ON b.category_id = c.id
         LEFT JOIN ledger_transactions t
@@ -96,7 +97,8 @@
            AND t.user_id = b.user_id
            AND t.type = 'EXPENSE'
            AND t.is_delete = 0
-           AND DATE_FORMAT(t.transaction_date, '%Y-%m') = b.budget_month
+           AND t.transaction_date &gt;= #{startDate}
+           AND t.transaction_date &lt; #{endDate}
         WHERE b.user_id = #{userId}
           AND b.budget_month = #{budgetMonth}
           AND b.is_delete = 0

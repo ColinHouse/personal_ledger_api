@@ -66,6 +66,9 @@ public class LedgerStatisticsServiceImpl implements LedgerStatisticsService {
 
     @Override
     public List<BudgetUsageVo> getBudgetUsages(Long userId, String budgetMonth) {
-        return ledgerStatisticsMapper.selectBudgetUsages(userId, budgetMonth);
+        YearMonth yearMonth = YearMonth.parse(budgetMonth);
+        LocalDate startDate = yearMonth.atDay(1);
+        LocalDate endDate = yearMonth.plusMonths(1).atDay(1);
+        return ledgerStatisticsMapper.selectBudgetUsages(userId, budgetMonth, startDate, endDate);
     }
 }
