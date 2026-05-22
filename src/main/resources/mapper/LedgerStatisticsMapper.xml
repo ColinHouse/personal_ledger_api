@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.wu.mapper.LedgerStatisticsMapper">
+
+    <resultMap id="TransactionTypeSummaryResultMap" type="com.wu.dto.TransactionTypeSummaryDto">
+        <result property="type" column="type" />
+        <result property="totalAmount" column="total_amount" />
+    </resultMap>
+
+    <resultMap id="CategoryExpenseSummaryResultMap" type="com.wu.dto.CategoryExpenseSummaryResponse">
+        <id property="categoryId" column="category_id" />
+        <result property="categoryName" column="category_name" />
+        <result property="totalAmount" column="total_amount" />
+    </resultMap>
+
+    <resultMap id="AccountBalanceResultMap" type="com.wu.dto.AccountBalanceResponse">
+        <id property="accountId" column="account_id" />
+        <result property="accountName" column="account_name" />
+        <result property="accountType" column="account_type" />
+        <result property="initialBalance" column="initial_balance" />
+        <result property="currentBalance" column="current_balance" />
+    </resultMap>
+
+    <resultMap id="BudgetUsageResultMap" type="com.wu.dto.BudgetUsageResponse">
+        <id property="categoryId" column="category_id" />
+        <result property="budgetMonth" column="budget_month" />
+        <result property="categoryName" column="category_name" />
+        <result property="budgetAmount" column="budget_amount" />
+        <result property="usedAmount" column="used_amount" />
+        <result property="remainingAmount" column="remaining_amount" />
+    </resultMap>
+
+    <select id="selectMonthlyTypeSummary" resultMap="TransactionTypeSummaryResultMap">
+        SELECT
+            type,
+            SUM(amount) AS total_amount
+        FROM ledger_transactions
+        WHERE user_id = #{userId}
+          AND is_delete = 0
+          AND transaction_date &gt;= #{startDate}
+          AND transaction_date &lt; #{endDate}
+        GROUP BY type
+    </select>
+
+    <select id="selectCategoryExpenseSummary" resultMap="CategoryExpenseSummaryResultMap">
+        SELECT
+            c.id AS category_id,
+            c.name AS category_name,
+            SUM(t.amount) AS total_amount
+        FROM ledger_transactions t
+        JOIN categories c ON t.category_id = c.id
+        WHERE t.user_id = #{userId}
+          AND t.is_delete = 0
+          AND c.is_delete = 0
+          AND t.type = 'EXPENSE'
+          AND t.transaction_date &gt;= #{startDate}
+          AND t.transaction_date &lt; #{endDate}
+        GROUP BY c.id, c.name
+        ORDER BY total_amount DESC
+    </select>
+
+    <select id="selectAccountBalances" resultMap="AccountBalanceResultMap">
+        SELECT
+            a.id AS account_id,
+            a.name AS account_name,
+            a.type AS account_type,
+            a.initial_balance,
+            a.initial_balance
+              + COALESCE(SUM(CASE WHEN t.type = 'INCOME' THEN t.amount ELSE 0 END), 0)
+              - COALESCE(SUM(CASE WHEN t.type = 'EXPENSE' THEN t.amount ELSE 0 END), 0)
+              AS current_balance
+        FROM accounts a
+        LEFT JOIN ledger_transactions t
+            ON a.id = t.account_id
+           AND t.is_delete = 0
+        WHERE a.user_id = #{userId}
+          AND a.is_delete = 0
+        GROUP BY a.id, a.name, a.type, a.initial_balance
+        ORDER BY a.id
+    </select>
+
+    <select id="selectBudgetUsages" resultMap="BudgetUsageResultMap">
+        SELECT
+            b.budget_month,
+            c.id AS category_id,
+            c.name AS category_name,
+            b.amount AS budget_amount,
+            COALESCE(SUM(t.amount), 0) AS used_amount,
+            b.amount - COALESCE(SUM(t.amount), 0) AS remaining_amount
+        FROM monthly_budgets b
+        JOIN categories c ON b.category_id = c.id
+        LEFT JOIN ledger_transactions t
+            ON t.category_id = b.category_id
+           AND t.user_id = b.user_id
+           AND t.type = 'EXPENSE'
+           AND t.is_delete = 0
+           AND DATE_FORMAT(t.transaction_date, '%Y-%m') = b.budget_month
+        WHERE b.user_id = #{userId}
+          AND b.budget_month = #{budgetMonth}
+          AND b.is_delete = 0
+          AND c.is_delete = 0
+        GROUP BY b.budget_month, c.id, c.name, b.amount
+        ORDER BY c.id
+    </select>
+</mapper>

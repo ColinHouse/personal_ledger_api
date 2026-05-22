@@ -1,0 +1,17 @@
+### GET request to example server
+GET https://examples.http-client.intellij.net/get
+    ?generated-in=IntelliJ IDEA
+
+### 1. 查询所有用户 (GET)
+
+### 6.1 月度收入支出汇总
+GET http://localhost:9091/api/ledger/statistics/monthly-summary?userId=1&year=2026&month=5
+
+### 6.2 分类支出汇总
+GET http://localhost:9091/api/ledger/statistics/category-expenses?userId=1&year=2026&month=5
+
+### 6.3 账户余额计算
+GET http://localhost:9091/api/ledger/statistics/account-balances?userId=1
+
+### 6.4 预算使用情况
+GET http://localhost:9091/api/ledger/statistics/budget-usages?userId=1&budgetMonth=2026-05
