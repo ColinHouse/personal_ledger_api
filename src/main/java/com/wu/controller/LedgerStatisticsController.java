@@ -1,11 +1,11 @@
 package com.wu.controller;
 
-import com.wu.dto.AccountBalanceResponse;
-import com.wu.dto.BudgetUsageResponse;
-import com.wu.dto.CategoryExpenseSummaryResponse;
-import com.wu.dto.MonthlySummaryResponse;
 import com.wu.service.LedgerStatisticsService;
 import com.wu.util.AjaxResult;
+import com.wu.vo.AccountBalanceVo;
+import com.wu.vo.BudgetUsageVo;
+import com.wu.vo.CategoryExpenseSummaryVo;
+import com.wu.vo.MonthlySummaryVo;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.List;
@@ -23,7 +23,7 @@ public class LedgerStatisticsController {
     private final LedgerStatisticsService ledgerStatisticsService;
 
     @GetMapping("/monthly-summary")
-    public AjaxResult<MonthlySummaryResponse> getMonthlySummary(
+    public AjaxResult<MonthlySummaryVo> getMonthlySummary(
             @RequestParam Long userId,
             @RequestParam Integer year,
             @RequestParam Integer month) {
@@ -33,7 +33,7 @@ public class LedgerStatisticsController {
     }
 
     @GetMapping("/category-expenses")
-    public AjaxResult<List<CategoryExpenseSummaryResponse>> getCategoryExpenseSummary(
+    public AjaxResult<List<CategoryExpenseSummaryVo>> getCategoryExpenseSummary(
             @RequestParam Long userId,
             @RequestParam Integer year,
             @RequestParam Integer month) {
@@ -43,13 +43,13 @@ public class LedgerStatisticsController {
     }
 
     @GetMapping("/account-balances")
-    public AjaxResult<List<AccountBalanceResponse>> getAccountBalances(@RequestParam Long userId) {
+    public AjaxResult<List<AccountBalanceVo>> getAccountBalances(@RequestParam Long userId) {
         validateUserId(userId);
         return AjaxResult.success(ledgerStatisticsService.getAccountBalances(userId));
     }
 
     @GetMapping("/budget-usages")
-    public AjaxResult<List<BudgetUsageResponse>> getBudgetUsages(
+    public AjaxResult<List<BudgetUsageVo>> getBudgetUsages(
             @RequestParam Long userId,
             @RequestParam String budgetMonth) {
         validateUserId(userId);

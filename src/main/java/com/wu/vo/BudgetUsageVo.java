@@ -1,10 +1,10 @@
-package com.wu.dto;
+package com.wu.vo;
 
 import java.math.BigDecimal;
 import lombok.Data;
 
 @Data
-public class BudgetUsageResponse {
+public class BudgetUsageVo {
 
     private String budgetMonth;
 

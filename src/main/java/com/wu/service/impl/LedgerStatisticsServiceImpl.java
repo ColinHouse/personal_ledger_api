@@ -1,12 +1,12 @@
 package com.wu.service.impl;
 
-import com.wu.dto.AccountBalanceResponse;
-import com.wu.dto.BudgetUsageResponse;
-import com.wu.dto.CategoryExpenseSummaryResponse;
-import com.wu.dto.MonthlySummaryResponse;
-import com.wu.dto.TransactionTypeSummaryDto;
+import com.wu.dto.MonthlyTypeSummaryDto;
 import com.wu.mapper.LedgerStatisticsMapper;
 import com.wu.service.LedgerStatisticsService;
+import com.wu.vo.AccountBalanceVo;
+import com.wu.vo.BudgetUsageVo;
+import com.wu.vo.CategoryExpenseSummaryVo;
+import com.wu.vo.MonthlySummaryVo;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -24,17 +24,17 @@ public class LedgerStatisticsServiceImpl implements LedgerStatisticsService {
     private final LedgerStatisticsMapper ledgerStatisticsMapper;
 
     @Override
-    public MonthlySummaryResponse getMonthlySummary(Long userId, Integer year, Integer month) {
+    public MonthlySummaryVo getMonthlySummary(Long userId, Integer year, Integer month) {
         YearMonth yearMonth = YearMonth.of(year, month);
         LocalDate startDate = yearMonth.atDay(1);
         LocalDate endDate = yearMonth.plusMonths(1).atDay(1);
 
         BigDecimal totalIncome = BigDecimal.ZERO;
         BigDecimal totalExpense = BigDecimal.ZERO;
-        List<TransactionTypeSummaryDto> summaries = ledgerStatisticsMapper.selectMonthlyTypeSummary(
+        List<MonthlyTypeSummaryDto> summaries = ledgerStatisticsMapper.selectMonthlyTypeSummary(
                 userId, startDate, endDate);
 
-        for (TransactionTypeSummaryDto summary : summaries) {
+        for (MonthlyTypeSummaryDto summary : summaries) {
             BigDecimal amount = summary.getTotalAmount() == null ? BigDecimal.ZERO : summary.getTotalAmount();
             if (TYPE_INCOME.equals(summary.getType())) {
                 totalIncome = amount;
@@ -43,7 +43,7 @@ public class LedgerStatisticsServiceImpl implements LedgerStatisticsService {
             }
         }
 
-        MonthlySummaryResponse response = new MonthlySummaryResponse();
+        MonthlySummaryVo response = new MonthlySummaryVo();
         response.setYear(year);
         response.setMonth(month);
         response.setTotalIncome(totalIncome);
@@ -53,19 +53,19 @@ public class LedgerStatisticsServiceImpl implements LedgerStatisticsService {
     }
 
     @Override
-    public List<CategoryExpenseSummaryResponse> getCategoryExpenseSummary(Long userId, Integer year, Integer month) {
+    public List<CategoryExpenseSummaryVo> getCategoryExpenseSummary(Long userId, Integer year, Integer month) {
         YearMonth yearMonth = YearMonth.of(year, month);
         return ledgerStatisticsMapper.selectCategoryExpenseSummary(
                 userId, yearMonth.atDay(1), yearMonth.plusMonths(1).atDay(1));
     }
 
     @Override
-    public List<AccountBalanceResponse> getAccountBalances(Long userId) {
+    public List<AccountBalanceVo> getAccountBalances(Long userId) {
         return ledgerStatisticsMapper.selectAccountBalances(userId);
     }
 
     @Override
-    public List<BudgetUsageResponse> getBudgetUsages(Long userId, String budgetMonth) {
+    public List<BudgetUsageVo> getBudgetUsages(Long userId, String budgetMonth) {
         return ledgerStatisticsMapper.selectBudgetUsages(userId, budgetMonth);
     }
 }

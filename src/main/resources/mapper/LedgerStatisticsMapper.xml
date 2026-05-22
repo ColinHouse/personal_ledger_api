@@ -4,18 +4,18 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.wu.mapper.LedgerStatisticsMapper">
 
-    <resultMap id="TransactionTypeSummaryResultMap" type="com.wu.dto.TransactionTypeSummaryDto">
+    <resultMap id="MonthlyTypeSummaryResultMap" type="com.wu.dto.MonthlyTypeSummaryDto">
         <result property="type" column="type" />
         <result property="totalAmount" column="total_amount" />
     </resultMap>
 
-    <resultMap id="CategoryExpenseSummaryResultMap" type="com.wu.dto.CategoryExpenseSummaryResponse">
+    <resultMap id="CategoryExpenseSummaryResultMap" type="com.wu.vo.CategoryExpenseSummaryVo">
         <id property="categoryId" column="category_id" />
         <result property="categoryName" column="category_name" />
         <result property="totalAmount" column="total_amount" />
     </resultMap>
 
-    <resultMap id="AccountBalanceResultMap" type="com.wu.dto.AccountBalanceResponse">
+    <resultMap id="AccountBalanceResultMap" type="com.wu.vo.AccountBalanceVo">
         <id property="accountId" column="account_id" />
         <result property="accountName" column="account_name" />
         <result property="accountType" column="account_type" />
@@ -23,7 +23,7 @@
         <result property="currentBalance" column="current_balance" />
     </resultMap>
 
-    <resultMap id="BudgetUsageResultMap" type="com.wu.dto.BudgetUsageResponse">
+    <resultMap id="BudgetUsageResultMap" type="com.wu.vo.BudgetUsageVo">
         <id property="categoryId" column="category_id" />
         <result property="budgetMonth" column="budget_month" />
         <result property="categoryName" column="category_name" />
@@ -32,7 +32,7 @@
         <result property="remainingAmount" column="remaining_amount" />
     </resultMap>
 
-    <select id="selectMonthlyTypeSummary" resultMap="TransactionTypeSummaryResultMap">
+    <select id="selectMonthlyTypeSummary" resultMap="MonthlyTypeSummaryResultMap">
         SELECT
             type,
             SUM(amount) AS total_amount

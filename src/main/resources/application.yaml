@@ -20,6 +20,9 @@ spring:
           max-idle: 8
           min-idle: 0
 
+  thymeleaf:
+    check-template-location: false
+
 mybatis-plus:
   mapper-locations: classpath*:/mapper/*.xml
   type-aliases-package: com.wu.domain           # 对应实体类包

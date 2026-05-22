@@ -1,10 +1,10 @@
-package com.wu.dto;
+package com.wu.vo;
 
 import java.math.BigDecimal;
 import lombok.Data;
 
 @Data
-public class AccountBalanceResponse {
+public class AccountBalanceVo {
 
     private Long accountId;
 
