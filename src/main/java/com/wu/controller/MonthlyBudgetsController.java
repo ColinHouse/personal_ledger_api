@@ -5,6 +5,9 @@ import com.wu.dto.budgets.MonthlyBudgetsUpdateRequestDto;
 import com.wu.service.MonthlyBudgetsService;
 import com.wu.util.AjaxResult;
 import com.wu.vo.MonthlyBudgetsVo;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -25,41 +28,54 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/ledger/budgets")
 @RequiredArgsConstructor
 @Validated
+@Tag(name = "月度预算管理", description = "月度预算的查询、新增、修改和软删除")
 public class MonthlyBudgetsController {
 
     private final MonthlyBudgetsService monthlyBudgetsService;
 
+    @Operation(summary = "查询预算列表", description = "根据 userId 和预算月份查询未删除预算列表")
     @GetMapping("/list")
     public AjaxResult<List<MonthlyBudgetsVo>> listBudgets(
+            @Parameter(description = "用户ID", required = true, example = "1")
             @RequestParam @NotNull(message = "userId不能为空") @Positive(message = "userId必须大于0") Long userId,
+            @Parameter(description = "预算月份，格式 yyyy-MM", required = true, example = "2026-05")
             @RequestParam
             @NotBlank(message = "预算月份不能为空")
             @Pattern(regexp = "^\\d{4}-\\d{2}$", message = "预算月份格式必须为 yyyy-MM") String budgetMonth) {
         return AjaxResult.success(monthlyBudgetsService.listBudgets(userId, budgetMonth));
     }
 
+    @Operation(summary = "查询预算详情", description = "根据预算ID和 userId 查询未删除的预算详情")
     @GetMapping("/detail/{id}")
     public AjaxResult<MonthlyBudgetsVo> getBudget(
+            @Parameter(description = "预算ID", required = true, example = "1")
             @PathVariable @Positive(message = "id必须大于0") Long id,
+            @Parameter(description = "用户ID", required = true, example = "1")
             @RequestParam @NotNull(message = "userId不能为空") @Positive(message = "userId必须大于0") Long userId) {
         return AjaxResult.success(monthlyBudgetsService.getBudget(id, userId));
     }
 
+    @Operation(summary = "新增预算", description = "新增月度预算；预算只能绑定 EXPENSE 类型分类")
     @PostMapping("/add")
     public AjaxResult<MonthlyBudgetsVo> createBudget(@RequestBody @Valid MonthlyBudgetsCreateRequestDto request) {
         return AjaxResult.success(monthlyBudgetsService.createBudget(request));
     }
 
+    @Operation(summary = "修改预算", description = "根据预算ID修改预算信息；同一月份同一分类只能有一条预算")
     @PostMapping("/update/{id}")
     public AjaxResult<MonthlyBudgetsVo> updateBudget(
+            @Parameter(description = "预算ID", required = true, example = "1")
             @PathVariable @Positive(message = "id必须大于0") Long id,
             @RequestBody @Valid MonthlyBudgetsUpdateRequestDto request) {
         return AjaxResult.success(monthlyBudgetsService.updateBudget(id, request));
     }
 
+    @Operation(summary = "删除预算", description = "根据预算ID和 userId 软删除预算")
     @PostMapping("/delete/{id}")
     public AjaxResult<Void> deleteBudget(
+            @Parameter(description = "预算ID", required = true, example = "1")
             @PathVariable @Positive(message = "id必须大于0") Long id,
+            @Parameter(description = "用户ID", required = true, example = "1")
             @RequestParam @NotNull(message = "userId不能为空") @Positive(message = "userId必须大于0") Long userId) {
         monthlyBudgetsService.deleteBudget(id, userId);
         return AjaxResult.success();

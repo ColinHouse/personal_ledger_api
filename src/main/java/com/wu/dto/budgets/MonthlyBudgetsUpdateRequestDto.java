@@ -1,5 +1,6 @@
 package com.wu.dto.budgets;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -7,16 +8,21 @@ import java.math.BigDecimal;
 import lombok.Data;
 
 @Data
+@Schema(description = "修改月度预算请求")
 public class MonthlyBudgetsUpdateRequestDto {
 
+    @Schema(description = "用户ID", example = "1")
     @NotNull(message = "userId不能为空")
     private Long userId;
 
+    @Schema(description = "支出分类ID", example = "3")
     private Long categoryId;
 
+    @Schema(description = "预算月份，格式 yyyy-MM", example = "2026-05")
     @Pattern(regexp = "^\\d{4}-\\d{2}$", message = "预算月份格式必须为 yyyy-MM")
     private String budgetMonth;
 
+    @Schema(description = "预算金额，必须大于 0", example = "60000.00")
     @DecimalMin(value = "0.01", message = "金额必须大于0")
     private BigDecimal amount;
 }
