@@ -10,31 +10,31 @@ import java.time.LocalDate;
 import lombok.Data;
 
 @Data
-@Schema(description = "修改流水请求")
+@Schema(description = "収支記録更新リクエスト。中文：修改流水请求")
 public class LedgerTransactionsUpdateRequestDto {
 
-    @Schema(description = "用户ID", example = "1")
+    @Schema(description = "ユーザーID。中文：用户ID", example = "1")
     @NotNull(message = "userId不能为空")
     private Long userId;
 
-    @Schema(description = "账户ID", example = "1")
+    @Schema(description = "口座ID。中文：账户ID", example = "1")
     private Long accountId;
 
-    @Schema(description = "分类ID", example = "3")
+    @Schema(description = "カテゴリID。中文：分类ID", example = "3")
     private Long categoryId;
 
-    @Schema(description = "流水类型：INCOME 或 EXPENSE", example = "EXPENSE")
+    @Schema(description = "記録種別：INCOME または EXPENSE。中文：流水类型", example = "EXPENSE")
     @Pattern(regexp = "INCOME|EXPENSE", message = "流水类型只能是 INCOME 或 EXPENSE")
     private String type;
 
-    @Schema(description = "金额，必须大于 0", example = "900.00")
+    @Schema(description = "金額。0より大きい必要があります。中文：金额，必须大于0", example = "900.00")
     @DecimalMin(value = "0.01", message = "金额必须大于0")
     private BigDecimal amount;
 
-    @Schema(description = "交易日期", example = "2026-05-02")
+    @Schema(description = "取引日。中文：交易日期", example = "2026-05-02")
     private LocalDate transactionDate;
 
-    @Schema(description = "备注", example = "午饭更新")
+    @Schema(description = "メモ。中文：备注", example = "昼食更新")
     @Size(max = 255, message = "备注长度不能超过255")
     private String description;
 }

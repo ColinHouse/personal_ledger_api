@@ -29,54 +29,54 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/ledger/statistics")
 @RequiredArgsConstructor
 @Validated
-@Tag(name = "统计报表", description = "月度汇总、分类支出、账户余额和预算使用情况统计")
+@Tag(name = "統計レポート", description = "月次集計、カテゴリ別支出、口座残高、予算使用状況の統計。中文：月度汇总、分类支出、账户余额和预算使用情况统计")
 public class LedgerStatisticsController {
 
     private final LedgerStatisticsService ledgerStatisticsService;
 
-    @Operation(summary = "月度收入支出汇总", description = "根据 userId、年份和月份统计收入、支出和结余")
+    @Operation(summary = "月次収支サマリーを取得", description = "userId、年、月に基づいて収入、支出、残高を集計します。中文：根据 userId、年份和月份统计收入、支出和结余")
     @GetMapping("/monthly-summary")
     public AjaxResult<MonthlySummaryVo> getMonthlySummary(
-            @Parameter(description = "用户ID", required = true, example = "1")
+            @Parameter(description = "ユーザーID。中文：用户ID", required = true, example = "1")
             @RequestParam @NotNull(message = "userId不能为空") @Positive(message = "userId必须大于0") Long userId,
-            @Parameter(description = "年份", required = true, example = "2026")
+            @Parameter(description = "年。中文：年份", required = true, example = "2026")
             @RequestParam @NotNull(message = "年份不能为空") @Min(value = 1, message = "年份必须大于0") Integer year,
-            @Parameter(description = "月份，1 到 12", required = true, example = "5")
+            @Parameter(description = "月。1から12まで。中文：月份，1 到 12", required = true, example = "5")
             @RequestParam @NotNull(message = "月份不能为空") @Min(value = 1, message = "月份必须在1到12之间") @Max(value = 12, message = "月份必须在1到12之间") Integer month) {
         validateUserId(userId);
         validateYearMonth(year, month);
         return AjaxResult.success(ledgerStatisticsService.getMonthlySummary(userId, year, month));
     }
 
-    @Operation(summary = "分类支出汇总", description = "根据 userId、年份和月份统计 EXPENSE 分类支出金额")
+    @Operation(summary = "カテゴリ別支出サマリーを取得", description = "userId、年、月に基づいて EXPENSE カテゴリの支出金額を集計します。中文：根据 userId、年份和月份统计 EXPENSE 分类支出金额")
     @GetMapping("/category-expenses")
     public AjaxResult<List<CategoryExpenseSummaryVo>> getCategoryExpenseSummary(
-            @Parameter(description = "用户ID", required = true, example = "1")
+            @Parameter(description = "ユーザーID。中文：用户ID", required = true, example = "1")
             @RequestParam @NotNull(message = "userId不能为空") @Positive(message = "userId必须大于0") Long userId,
-            @Parameter(description = "年份", required = true, example = "2026")
+            @Parameter(description = "年。中文：年份", required = true, example = "2026")
             @RequestParam @NotNull(message = "年份不能为空") @Min(value = 1, message = "年份必须大于0") Integer year,
-            @Parameter(description = "月份，1 到 12", required = true, example = "5")
+            @Parameter(description = "月。1から12まで。中文：月份，1 到 12", required = true, example = "5")
             @RequestParam @NotNull(message = "月份不能为空") @Min(value = 1, message = "月份必须在1到12之间") @Max(value = 12, message = "月份必须在1到12之间") Integer month) {
         validateUserId(userId);
         validateYearMonth(year, month);
         return AjaxResult.success(ledgerStatisticsService.getCategoryExpenseSummary(userId, year, month));
     }
 
-    @Operation(summary = "账户余额计算", description = "根据用户账户初始余额、收入流水和支出流水计算当前余额")
+    @Operation(summary = "口座残高を計算", description = "口座の初期残高、収入記録、支出記録に基づいて現在残高を計算します。中文：根据账户初始余额、收入流水和支出流水计算当前余额")
     @GetMapping("/account-balances")
     public AjaxResult<List<AccountBalanceVo>> getAccountBalances(
-            @Parameter(description = "用户ID", required = true, example = "1")
+            @Parameter(description = "ユーザーID。中文：用户ID", required = true, example = "1")
             @RequestParam @NotNull(message = "userId不能为空") @Positive(message = "userId必须大于0") Long userId) {
         validateUserId(userId);
         return AjaxResult.success(ledgerStatisticsService.getAccountBalances(userId));
     }
 
-    @Operation(summary = "预算使用情况", description = "根据 userId 和预算月份统计预算金额、已用金额和剩余金额")
+    @Operation(summary = "予算使用状況を取得", description = "userId と予算月に基づいて、予算額、使用済み金額、残り金額を集計します。中文：根据 userId 和预算月份统计预算金额、已用金额和剩余金额")
     @GetMapping("/budget-usages")
     public AjaxResult<List<BudgetUsageVo>> getBudgetUsages(
-            @Parameter(description = "用户ID", required = true, example = "1")
+            @Parameter(description = "ユーザーID。中文：用户ID", required = true, example = "1")
             @RequestParam @NotNull(message = "userId不能为空") @Positive(message = "userId必须大于0") Long userId,
-            @Parameter(description = "预算月份，格式 yyyy-MM", required = true, example = "2026-05")
+            @Parameter(description = "予算月。形式：yyyy-MM。中文：预算月份，格式 yyyy-MM", required = true, example = "2026-05")
             @RequestParam @NotBlank(message = "预算月份不能为空") @Pattern(regexp = "^\\d{4}-\\d{2}$", message = "预算月份格式必须为 yyyy-MM") String budgetMonth) {
         validateUserId(userId);
         validateBudgetMonth(budgetMonth);

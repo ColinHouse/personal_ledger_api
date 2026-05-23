@@ -14,8 +14,9 @@ public class OpenApiConfig {
         return new OpenAPI()
                 .info(new Info()
                         .title("Personal Ledger API")
-                        .description("A simple personal income and expense management API built with Spring Boot, MyBatis Plus and MySQL.")
+                        .description("Spring Boot、MyBatis Plus、MySQLで作成した個人向け収支管理APIです。\n\n"
+                                + "中文：基于 Spring Boot、MyBatis Plus 和 MySQL 实现的个人记账 API。")
                         .version("v1.0.0")
-                        .contact(new Contact().name("Demo Project")));
+                        .contact(new Contact().name("デモプロジェクト / Demo Project")));
     }
 }
