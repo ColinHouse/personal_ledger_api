@@ -7,6 +7,7 @@ import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.wu.domain.Accounts;
 import com.wu.domain.Categories;
 import com.wu.domain.LedgerTransactions;
+import com.wu.domain.Users;
 import com.wu.dto.transactions.LedgerTransactionsCreateRequestDto;
 import com.wu.dto.transactions.LedgerTransactionsQueryRequestDto;
 import com.wu.dto.transactions.LedgerTransactionsUpdateRequestDto;
@@ -14,6 +15,7 @@ import com.wu.exception.BusinessException;
 import com.wu.mapper.AccountsMapper;
 import com.wu.mapper.CategoriesMapper;
 import com.wu.mapper.LedgerTransactionsMapper;
+import com.wu.mapper.UsersMapper;
 import com.wu.service.LedgerTransactionsService;
 import com.wu.util.ErrorEnum;
 import com.wu.util.PageResult;
@@ -44,14 +46,17 @@ public class LedgerTransactionsServiceImpl extends ServiceImpl<LedgerTransaction
     private final LedgerTransactionsMapper ledgerTransactionsMapper;
     private final AccountsMapper accountsMapper;
     private final CategoriesMapper categoriesMapper;
+    private final UsersMapper usersMapper;
 
     public LedgerTransactionsServiceImpl(
             LedgerTransactionsMapper ledgerTransactionsMapper,
             AccountsMapper accountsMapper,
-            CategoriesMapper categoriesMapper) {
+            CategoriesMapper categoriesMapper,
+            UsersMapper usersMapper) {
         this.ledgerTransactionsMapper = ledgerTransactionsMapper;
         this.accountsMapper = accountsMapper;
         this.categoriesMapper = categoriesMapper;
+        this.usersMapper = usersMapper;
     }
 
     @Override
@@ -59,7 +64,7 @@ public class LedgerTransactionsServiceImpl extends ServiceImpl<LedgerTransaction
         if (request == null) {
             throw new IllegalArgumentException("query request is required");
         }
-        validateUserId(request.getUserId());
+        validateUserExists(request.getUserId());
         validateOptionalId(request.getAccountId(), "accountId");
         validateOptionalId(request.getCategoryId(), "categoryId");
         if (request.getStartDate() != null
@@ -88,7 +93,7 @@ public class LedgerTransactionsServiceImpl extends ServiceImpl<LedgerTransaction
     @Override
     public LedgerTransactionsVo getTransaction(Long id, Long userId) {
         validateId(id);
-        validateUserId(userId);
+        validateUserExists(userId);
         LedgerTransactionsVo vo = ledgerTransactionsMapper.selectTransactionDetail(id, userId);
         if (vo == null) {
             throw new BusinessException(ErrorEnum.NOT_FOUND, "流水不存在");
@@ -101,7 +106,7 @@ public class LedgerTransactionsServiceImpl extends ServiceImpl<LedgerTransaction
         if (request == null) {
             throw new IllegalArgumentException("request body is required");
         }
-        validateUserId(request.getUserId());
+        validateUserExists(request.getUserId());
         validateId(request.getAccountId(), "accountId");
         validateId(request.getCategoryId(), "categoryId");
         String type = normalizeTransactionType(request.getType());
@@ -136,7 +141,6 @@ public class LedgerTransactionsServiceImpl extends ServiceImpl<LedgerTransaction
         if (request == null) {
             throw new IllegalArgumentException("request body is required");
         }
-        validateUserId(request.getUserId());
         LedgerTransactions transaction = getActiveTransaction(id, request.getUserId());
 
         Long newAccountId = request.getAccountId() == null ? transaction.getAccountId() : request.getAccountId();
@@ -171,7 +175,6 @@ public class LedgerTransactionsServiceImpl extends ServiceImpl<LedgerTransaction
 
     @Override
     public void deleteTransaction(Long id, Long userId) {
-        validateUserId(userId);
         LedgerTransactions transaction = getActiveTransaction(id, userId);
         transaction.setIsDelete(DELETED);
         transaction.setUpdateUser(userId);
@@ -181,7 +184,7 @@ public class LedgerTransactionsServiceImpl extends ServiceImpl<LedgerTransaction
 
     private LedgerTransactions getActiveTransaction(Long id, Long userId) {
         validateId(id);
-        validateUserId(userId);
+        validateUserExists(userId);
         LedgerTransactions transaction = getOne(new LambdaQueryWrapper<LedgerTransactions>()
                 .eq(LedgerTransactions::getId, id)
                 .eq(LedgerTransactions::getUserId, userId)
@@ -245,6 +248,16 @@ public class LedgerTransactionsServiceImpl extends ServiceImpl<LedgerTransaction
     private void validateUserId(Long userId) {
         if (userId == null || userId <= 0) {
             throw new IllegalArgumentException("userId must be greater than 0");
+        }
+    }
+
+    private void validateUserExists(Long userId) {
+        validateUserId(userId);
+        Long count = usersMapper.selectCount(new LambdaQueryWrapper<Users>()
+                .eq(Users::getId, userId)
+                .eq(Users::getIsDelete, NOT_DELETED));
+        if (count == null || count == 0) {
+            throw new BusinessException(ErrorEnum.NOT_FOUND, "用户不存在");
         }
     }
 

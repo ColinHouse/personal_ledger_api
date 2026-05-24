@@ -3,12 +3,14 @@ package com.wu.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.wu.domain.Categories;
+import com.wu.domain.Users;
 import com.wu.dto.categories.CategoriesCreateRequestDto;
 import com.wu.dto.categories.CategoriesUpdateRequestDto;
 import com.wu.exception.BusinessException;
 import com.wu.mapper.CategoriesMapper;
 import com.wu.mapper.LedgerTransactionsMapper;
 import com.wu.mapper.MonthlyBudgetsMapper;
+import com.wu.mapper.UsersMapper;
 import com.wu.service.CategoriesService;
 import com.wu.util.ErrorEnum;
 import com.wu.vo.CategoriesVo;
@@ -34,17 +36,20 @@ public class CategoriesServiceImpl extends ServiceImpl<CategoriesMapper, Categor
 
     private final LedgerTransactionsMapper ledgerTransactionsMapper;
     private final MonthlyBudgetsMapper monthlyBudgetsMapper;
+    private final UsersMapper usersMapper;
 
     public CategoriesServiceImpl(
             LedgerTransactionsMapper ledgerTransactionsMapper,
-            MonthlyBudgetsMapper monthlyBudgetsMapper) {
+            MonthlyBudgetsMapper monthlyBudgetsMapper,
+            UsersMapper usersMapper) {
         this.ledgerTransactionsMapper = ledgerTransactionsMapper;
         this.monthlyBudgetsMapper = monthlyBudgetsMapper;
+        this.usersMapper = usersMapper;
     }
 
     @Override
     public List<CategoriesVo> listCategories(Long userId, String type) {
-        validateUserId(userId);
+        validateUserExists(userId);
         LambdaQueryWrapper<Categories> queryWrapper = new LambdaQueryWrapper<Categories>()
                 .eq(Categories::getUserId, userId)
                 .eq(Categories::getIsDelete, NOT_DELETED)
@@ -66,7 +71,7 @@ public class CategoriesServiceImpl extends ServiceImpl<CategoriesMapper, Categor
         if (request == null) {
             throw new IllegalArgumentException("request body is required");
         }
-        validateUserId(request.getUserId());
+        validateUserExists(request.getUserId());
         String name = requireText(request.getName(), "name");
         String type = normalizeCategoryType(request.getType());
         checkDuplicateCategory(request.getUserId(), name, type, null);
@@ -125,7 +130,6 @@ public class CategoriesServiceImpl extends ServiceImpl<CategoriesMapper, Categor
 
     @Override
     public void deleteCategory(Long id, Long userId) {
-        validateUserId(userId);
         Categories category = getActiveCategory(id, userId);
         Long transactionCount = ledgerTransactionsMapper.countActiveByUserIdAndCategoryId(userId, id);
         if (transactionCount != null && transactionCount > 0) {
@@ -143,7 +147,7 @@ public class CategoriesServiceImpl extends ServiceImpl<CategoriesMapper, Categor
 
     private Categories getActiveCategory(Long id, Long userId) {
         validateId(id);
-        validateUserId(userId);
+        validateUserExists(userId);
         Categories category = getOne(new LambdaQueryWrapper<Categories>()
                 .eq(Categories::getId, id)
                 .eq(Categories::getUserId, userId)
@@ -177,6 +181,16 @@ public class CategoriesServiceImpl extends ServiceImpl<CategoriesMapper, Categor
     private void validateUserId(Long userId) {
         if (userId == null || userId <= 0) {
             throw new IllegalArgumentException("userId must be greater than 0");
+        }
+    }
+
+    private void validateUserExists(Long userId) {
+        validateUserId(userId);
+        Long count = usersMapper.selectCount(new LambdaQueryWrapper<Users>()
+                .eq(Users::getId, userId)
+                .eq(Users::getIsDelete, NOT_DELETED));
+        if (count == null || count == 0) {
+            throw new BusinessException(ErrorEnum.NOT_FOUND, "用户不存在");
         }
     }
 

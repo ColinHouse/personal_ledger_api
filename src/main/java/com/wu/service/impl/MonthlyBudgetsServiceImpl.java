@@ -4,11 +4,13 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.wu.domain.Categories;
 import com.wu.domain.MonthlyBudgets;
+import com.wu.domain.Users;
 import com.wu.dto.budgets.MonthlyBudgetsCreateRequestDto;
 import com.wu.dto.budgets.MonthlyBudgetsUpdateRequestDto;
 import com.wu.exception.BusinessException;
 import com.wu.mapper.CategoriesMapper;
 import com.wu.mapper.MonthlyBudgetsMapper;
+import com.wu.mapper.UsersMapper;
 import com.wu.service.MonthlyBudgetsService;
 import com.wu.util.ErrorEnum;
 import com.wu.vo.MonthlyBudgetsVo;
@@ -34,17 +36,20 @@ public class MonthlyBudgetsServiceImpl extends ServiceImpl<MonthlyBudgetsMapper,
 
     private final MonthlyBudgetsMapper monthlyBudgetsMapper;
     private final CategoriesMapper categoriesMapper;
+    private final UsersMapper usersMapper;
 
     public MonthlyBudgetsServiceImpl(
             MonthlyBudgetsMapper monthlyBudgetsMapper,
-            CategoriesMapper categoriesMapper) {
+            CategoriesMapper categoriesMapper,
+            UsersMapper usersMapper) {
         this.monthlyBudgetsMapper = monthlyBudgetsMapper;
         this.categoriesMapper = categoriesMapper;
+        this.usersMapper = usersMapper;
     }
 
     @Override
     public List<MonthlyBudgetsVo> listBudgets(Long userId, String budgetMonth) {
-        validateUserId(userId);
+        validateUserExists(userId);
         String normalizedBudgetMonth = normalizeBudgetMonth(budgetMonth);
         return monthlyBudgetsMapper.selectBudgetList(userId, normalizedBudgetMonth);
     }
@@ -52,7 +57,7 @@ public class MonthlyBudgetsServiceImpl extends ServiceImpl<MonthlyBudgetsMapper,
     @Override
     public MonthlyBudgetsVo getBudget(Long id, Long userId) {
         validateId(id);
-        validateUserId(userId);
+        validateUserExists(userId);
         MonthlyBudgetsVo vo = monthlyBudgetsMapper.selectBudgetDetail(id, userId);
         if (vo == null) {
             throw new BusinessException(ErrorEnum.NOT_FOUND, "预算不存在");
@@ -65,7 +70,7 @@ public class MonthlyBudgetsServiceImpl extends ServiceImpl<MonthlyBudgetsMapper,
         if (request == null) {
             throw new IllegalArgumentException("request body is required");
         }
-        validateUserId(request.getUserId());
+        validateUserExists(request.getUserId());
         validateId(request.getCategoryId(), "categoryId");
         String budgetMonth = normalizeBudgetMonth(request.getBudgetMonth());
         validateAmount(request.getAmount());
@@ -92,7 +97,6 @@ public class MonthlyBudgetsServiceImpl extends ServiceImpl<MonthlyBudgetsMapper,
         if (request == null) {
             throw new IllegalArgumentException("request body is required");
         }
-        validateUserId(request.getUserId());
         MonthlyBudgets budget = getActiveBudget(id, request.getUserId());
 
         Long newCategoryId = request.getCategoryId() == null ? budget.getCategoryId() : request.getCategoryId();
@@ -118,7 +122,6 @@ public class MonthlyBudgetsServiceImpl extends ServiceImpl<MonthlyBudgetsMapper,
 
     @Override
     public void deleteBudget(Long id, Long userId) {
-        validateUserId(userId);
         MonthlyBudgets budget = getActiveBudget(id, userId);
         budget.setIsDelete(DELETED);
         budget.setUpdateUser(userId);
@@ -128,7 +131,7 @@ public class MonthlyBudgetsServiceImpl extends ServiceImpl<MonthlyBudgetsMapper,
 
     private MonthlyBudgets getActiveBudget(Long id, Long userId) {
         validateId(id);
-        validateUserId(userId);
+        validateUserExists(userId);
         MonthlyBudgets budget = getOne(new LambdaQueryWrapper<MonthlyBudgets>()
                 .eq(MonthlyBudgets::getId, id)
                 .eq(MonthlyBudgets::getUserId, userId)
@@ -200,6 +203,16 @@ public class MonthlyBudgetsServiceImpl extends ServiceImpl<MonthlyBudgetsMapper,
     private void validateUserId(Long userId) {
         if (userId == null || userId <= 0) {
             throw new IllegalArgumentException("userId must be greater than 0");
+        }
+    }
+
+    private void validateUserExists(Long userId) {
+        validateUserId(userId);
+        Long count = usersMapper.selectCount(new LambdaQueryWrapper<Users>()
+                .eq(Users::getId, userId)
+                .eq(Users::getIsDelete, NOT_DELETED));
+        if (count == null || count == 0) {
+            throw new BusinessException(ErrorEnum.NOT_FOUND, "用户不存在");
         }
     }
 

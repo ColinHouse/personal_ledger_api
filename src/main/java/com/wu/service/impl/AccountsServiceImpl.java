@@ -3,11 +3,13 @@ package com.wu.service.impl;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.wu.domain.Accounts;
+import com.wu.domain.Users;
 import com.wu.dto.accounts.AccountsCreateRequestDto;
 import com.wu.dto.accounts.AccountsUpdateRequestDto;
 import com.wu.exception.BusinessException;
 import com.wu.mapper.AccountsMapper;
 import com.wu.mapper.LedgerTransactionsMapper;
+import com.wu.mapper.UsersMapper;
 import com.wu.service.AccountsService;
 import com.wu.util.ErrorEnum;
 import com.wu.vo.AccountsVo;
@@ -34,14 +36,16 @@ public class AccountsServiceImpl extends ServiceImpl<AccountsMapper, Accounts>
     private static final Set<String> ACCOUNT_TYPES = Set.of("CASH", "BANK", "CREDIT_CARD", "E_WALLET");
 
     private final LedgerTransactionsMapper ledgerTransactionsMapper;
+    private final UsersMapper usersMapper;
 
-    public AccountsServiceImpl(LedgerTransactionsMapper ledgerTransactionsMapper) {
+    public AccountsServiceImpl(LedgerTransactionsMapper ledgerTransactionsMapper, UsersMapper usersMapper) {
         this.ledgerTransactionsMapper = ledgerTransactionsMapper;
+        this.usersMapper = usersMapper;
     }
 
     @Override
     public List<AccountsVo> listAccounts(Long userId) {
-        validateUserId(userId);
+        validateUserExists(userId);
         List<Accounts> accounts = list(new LambdaQueryWrapper<Accounts>()
                 .eq(Accounts::getUserId, userId)
                 .eq(Accounts::getIsDelete, NOT_DELETED)
@@ -59,7 +63,7 @@ public class AccountsServiceImpl extends ServiceImpl<AccountsMapper, Accounts>
         if (request == null) {
             throw new IllegalArgumentException("request body is required");
         }
-        validateUserId(request.getUserId());
+        validateUserExists(request.getUserId());
         String name = requireText(request.getName(), "name");
         String type = normalizeAccountType(request.getType());
         BigDecimal initialBalance = request.getInitialBalance() == null
@@ -117,7 +121,6 @@ public class AccountsServiceImpl extends ServiceImpl<AccountsMapper, Accounts>
 
     @Override
     public void deleteAccount(Long id, Long userId) {
-        validateUserId(userId);
         Accounts account = getActiveAccount(id, userId);
         Long usedCount = ledgerTransactionsMapper.countActiveByUserIdAndAccountId(userId, id);
         if (usedCount != null && usedCount > 0) {
@@ -131,7 +134,7 @@ public class AccountsServiceImpl extends ServiceImpl<AccountsMapper, Accounts>
 
     private Accounts getActiveAccount(Long id, Long userId) {
         validateId(id);
-        validateUserId(userId);
+        validateUserExists(userId);
         Accounts account = getOne(new LambdaQueryWrapper<Accounts>()
                 .eq(Accounts::getId, id)
                 .eq(Accounts::getUserId, userId)
@@ -151,6 +154,16 @@ public class AccountsServiceImpl extends ServiceImpl<AccountsMapper, Accounts>
     private void validateUserId(Long userId) {
         if (userId == null || userId <= 0) {
             throw new IllegalArgumentException("userId must be greater than 0");
+        }
+    }
+
+    private void validateUserExists(Long userId) {
+        validateUserId(userId);
+        Long count = usersMapper.selectCount(new LambdaQueryWrapper<Users>()
+                .eq(Users::getId, userId)
+                .eq(Users::getIsDelete, NOT_DELETED));
+        if (count == null || count == 0) {
+            throw new BusinessException(ErrorEnum.NOT_FOUND, "用户不存在");
         }
     }
 
@@ -187,6 +200,5 @@ public class AccountsServiceImpl extends ServiceImpl<AccountsMapper, Accounts>
         return vo;
     }
 }
-
 
 
