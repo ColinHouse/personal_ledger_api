@@ -14,6 +14,7 @@ import com.wu.mapper.UsersMapper;
 import com.wu.service.MonthlyBudgetsService;
 import com.wu.util.ErrorEnum;
 import com.wu.vo.MonthlyBudgetsVo;
+import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.time.YearMonth;
@@ -34,18 +35,14 @@ public class MonthlyBudgetsServiceImpl extends ServiceImpl<MonthlyBudgetsMapper,
     private static final int DELETED = 1;
     private static final String EXPENSE = "EXPENSE";
 
-    private final MonthlyBudgetsMapper monthlyBudgetsMapper;
-    private final CategoriesMapper categoriesMapper;
-    private final UsersMapper usersMapper;
+    @Resource
+    private MonthlyBudgetsMapper monthlyBudgetsMapper;
 
-    public MonthlyBudgetsServiceImpl(
-            MonthlyBudgetsMapper monthlyBudgetsMapper,
-            CategoriesMapper categoriesMapper,
-            UsersMapper usersMapper) {
-        this.monthlyBudgetsMapper = monthlyBudgetsMapper;
-        this.categoriesMapper = categoriesMapper;
-        this.usersMapper = usersMapper;
-    }
+    @Resource
+    private CategoriesMapper categoriesMapper;
+
+    @Resource
+    private UsersMapper usersMapper;
 
     @Override
     public List<MonthlyBudgetsVo> listBudgets(Long userId, String budgetMonth) {

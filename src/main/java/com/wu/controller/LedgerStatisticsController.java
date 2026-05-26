@@ -9,6 +9,7 @@ import com.wu.vo.MonthlySummaryVo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -18,7 +19,6 @@ import jakarta.validation.constraints.Positive;
 import java.time.YearMonth;
 import java.time.format.DateTimeParseException;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -27,12 +27,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/ledger/statistics")
-@RequiredArgsConstructor
 @Validated
 @Tag(name = "統計レポート", description = "月次集計、カテゴリ別支出、口座残高、予算使用状況の統計。中文：月度汇总、分类支出、账户余额和预算使用情况统计")
 public class LedgerStatisticsController {
 
-    private final LedgerStatisticsService ledgerStatisticsService;
+    @Resource
+    private LedgerStatisticsService ledgerStatisticsService;
 
     @Operation(summary = "月次収支サマリーを取得", description = "userId、年、月に基づいて収入、支出、残高を集計します。中文：根据 userId、年份和月份统计收入、支出和结余")
     @GetMapping("/monthly-summary")

@@ -14,6 +14,7 @@ import com.wu.mapper.UsersMapper;
 import com.wu.service.CategoriesService;
 import com.wu.util.ErrorEnum;
 import com.wu.vo.CategoriesVo;
+import jakarta.annotation.Resource;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Locale;
@@ -34,18 +35,14 @@ public class CategoriesServiceImpl extends ServiceImpl<CategoriesMapper, Categor
     private static final int DEFAULT_SORT_ORDER = 0;
     private static final Set<String> CATEGORY_TYPES = Set.of("INCOME", "EXPENSE");
 
-    private final LedgerTransactionsMapper ledgerTransactionsMapper;
-    private final MonthlyBudgetsMapper monthlyBudgetsMapper;
-    private final UsersMapper usersMapper;
+    @Resource
+    private LedgerTransactionsMapper ledgerTransactionsMapper;
 
-    public CategoriesServiceImpl(
-            LedgerTransactionsMapper ledgerTransactionsMapper,
-            MonthlyBudgetsMapper monthlyBudgetsMapper,
-            UsersMapper usersMapper) {
-        this.ledgerTransactionsMapper = ledgerTransactionsMapper;
-        this.monthlyBudgetsMapper = monthlyBudgetsMapper;
-        this.usersMapper = usersMapper;
-    }
+    @Resource
+    private MonthlyBudgetsMapper monthlyBudgetsMapper;
+
+    @Resource
+    private UsersMapper usersMapper;
 
     @Override
     public List<CategoriesVo> listCategories(Long userId, String type) {

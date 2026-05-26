@@ -8,13 +8,13 @@ import com.wu.vo.MonthlyBudgetsVo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -26,12 +26,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/ledger/budgets")
-@RequiredArgsConstructor
 @Validated
 @Tag(name = "月次予算管理", description = "月次予算の検索、登録、更新、論理削除。中文：月度预算的查询、新增、修改和软删除")
 public class MonthlyBudgetsController {
 
-    private final MonthlyBudgetsService monthlyBudgetsService;
+    @Resource
+    private MonthlyBudgetsService monthlyBudgetsService;
 
     @Operation(summary = "予算一覧を取得", description = "userId と予算月に基づいて、未削除の予算一覧を取得します。中文：根据 userId 和预算月份查询未删除预算列表")
     @GetMapping("/list")

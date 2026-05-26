@@ -13,6 +13,7 @@ import com.wu.mapper.UsersMapper;
 import com.wu.service.AccountsService;
 import com.wu.util.ErrorEnum;
 import com.wu.vo.AccountsVo;
+import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Arrays;
@@ -35,13 +36,11 @@ public class AccountsServiceImpl extends ServiceImpl<AccountsMapper, Accounts>
     private static final String DEFAULT_CURRENCY = "JPY";
     private static final Set<String> ACCOUNT_TYPES = Set.of("CASH", "BANK", "CREDIT_CARD", "E_WALLET");
 
-    private final LedgerTransactionsMapper ledgerTransactionsMapper;
-    private final UsersMapper usersMapper;
+    @Resource
+    private LedgerTransactionsMapper ledgerTransactionsMapper;
 
-    public AccountsServiceImpl(LedgerTransactionsMapper ledgerTransactionsMapper, UsersMapper usersMapper) {
-        this.ledgerTransactionsMapper = ledgerTransactionsMapper;
-        this.usersMapper = usersMapper;
-    }
+    @Resource
+    private UsersMapper usersMapper;
 
     @Override
     public List<AccountsVo> listAccounts(Long userId) {
@@ -200,5 +199,4 @@ public class AccountsServiceImpl extends ServiceImpl<AccountsMapper, Accounts>
         return vo;
     }
 }
-
 

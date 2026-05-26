@@ -10,10 +10,10 @@ import com.wu.vo.LedgerTransactionsVo;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
-import lombok.RequiredArgsConstructor;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
@@ -26,12 +26,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/ledger/transactions")
-@RequiredArgsConstructor
 @Validated
 @Tag(name = "収支記録管理", description = "収入・支出記録のページ検索、登録、更新、論理削除。中文：收入和支出流水的分页查询、新增、修改和软删除")
 public class LedgerTransactionsController {
 
-    private final LedgerTransactionsService ledgerTransactionsService;
+    @Resource
+    private LedgerTransactionsService ledgerTransactionsService;
 
     @Operation(summary = "収支記録をページ検索", description = "userId、日付、種別、口座、カテゴリ、キーワードで未削除の収支記録をページ検索します。中文：根据条件分页查询未删除流水")
     @GetMapping("/list")

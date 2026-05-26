@@ -20,6 +20,7 @@ import com.wu.service.LedgerTransactionsService;
 import com.wu.util.ErrorEnum;
 import com.wu.util.PageResult;
 import com.wu.vo.LedgerTransactionsVo;
+import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.Locale;
@@ -43,21 +44,17 @@ public class LedgerTransactionsServiceImpl extends ServiceImpl<LedgerTransaction
     private static final int MAX_PAGE_SIZE = 500;
     private static final Set<String> TRANSACTION_TYPES = Set.of("INCOME", "EXPENSE");
 
-    private final LedgerTransactionsMapper ledgerTransactionsMapper;
-    private final AccountsMapper accountsMapper;
-    private final CategoriesMapper categoriesMapper;
-    private final UsersMapper usersMapper;
+    @Resource
+    private LedgerTransactionsMapper ledgerTransactionsMapper;
 
-    public LedgerTransactionsServiceImpl(
-            LedgerTransactionsMapper ledgerTransactionsMapper,
-            AccountsMapper accountsMapper,
-            CategoriesMapper categoriesMapper,
-            UsersMapper usersMapper) {
-        this.ledgerTransactionsMapper = ledgerTransactionsMapper;
-        this.accountsMapper = accountsMapper;
-        this.categoriesMapper = categoriesMapper;
-        this.usersMapper = usersMapper;
-    }
+    @Resource
+    private AccountsMapper accountsMapper;
+
+    @Resource
+    private CategoriesMapper categoriesMapper;
+
+    @Resource
+    private UsersMapper usersMapper;
 
     @Override
     public PageResult<LedgerTransactionsVo> pageTransactions(LedgerTransactionsQueryRequestDto request) {

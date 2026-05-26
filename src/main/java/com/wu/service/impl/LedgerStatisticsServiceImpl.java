@@ -12,22 +12,24 @@ import com.wu.vo.AccountBalanceVo;
 import com.wu.vo.BudgetUsageVo;
 import com.wu.vo.CategoryExpenseSummaryVo;
 import com.wu.vo.MonthlySummaryVo;
+import jakarta.annotation.Resource;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
 import java.util.List;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
-@RequiredArgsConstructor
 public class LedgerStatisticsServiceImpl implements LedgerStatisticsService {
 
     private static final String TYPE_INCOME = "INCOME";
     private static final String TYPE_EXPENSE = "EXPENSE";
 
-    private final LedgerStatisticsMapper ledgerStatisticsMapper;
-    private final UsersMapper usersMapper;
+    @Resource
+    private LedgerStatisticsMapper ledgerStatisticsMapper;
+
+    @Resource
+    private UsersMapper usersMapper;
 
     @Override
     public MonthlySummaryVo getMonthlySummary(Long userId, Integer year, Integer month) {
