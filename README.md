@@ -157,21 +157,18 @@ Docker Compose でアプリを起動した場合は、ポートを `9090` に変
 
 ## 主要機能スクリーンショット
 
-現在、リポジトリにはスクリーンショット画像をまだ追加していません。  
-提出前や README を公開する前に、以下のような画像を追加すると分かりやすくなります。
-
-| 画面 | 画像例 |
-| --- | --- |
-| Swagger UI | `docs/images/swagger-ui.png` |
-| 口座一覧 API | `docs/images/accounts-list.png` |
-| 取引一覧 API | `docs/images/transactions-list.png` |
-| 月別収支サマリー | `docs/images/monthly-summary.png` |
-| 予算使用状況 | `docs/images/budget-usages.png` |
+| 画面            | 画像例                            |
+|---------------|--------------------------------|
+| Swagger UI    | `images/swagger-ui.png`        |
+| 口座管理 API      | `images/accounts-list.png`     |
+| 収支記録管理 API    | `images/transactions-list.png` |
+| 統計レポート        | `images/monthly-summary.png`   |
+| 月次予算管理とカテゴリ管理 | `images/budget-usages.png`     |
 
 例：
 
 ```markdown
-![Swagger UI](docs/images/swagger-ui.png)
+![Swagger UI](images/swagger-ui.png)
 ```
 
 ## 工夫した点
