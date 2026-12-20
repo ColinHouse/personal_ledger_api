@@ -154,22 +154,6 @@ OpenAPI JSON：
 http://localhost:9091/v3/api-docs
 ```
 
-## 主要機能スクリーンショット
-
-| 画面            | 画像例                            |
-|---------------|--------------------------------|
-| Swagger UI    | `images/swagger-ui.png`        |
-| 口座管理 API      | `images/accounts-list.png`     |
-| 収支記録管理 API    | `images/transactions-list.png` |
-| 統計レポート        | `images/monthly-summary.png`   |
-| 月次予算管理とカテゴリ管理 | `images/budget-usages.png`     |
-
-例：
-
-```markdown
-![Swagger UI](images/swagger-ui.png)
-```
-
 ## 工夫した点
 
 - Controller、Service、Mapper、DTO、VO に分けて、役割を分かりやすくしました。
