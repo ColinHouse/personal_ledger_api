@@ -40,45 +40,48 @@ Personal Ledger API は、個人の収入・支出を管理するためのシン
 
 ## 起動方法
 
-### 1. MySQL を Docker で起動する場合
+### 1. パスワードを設定する
+
+DB のパスワードはリポジトリに含めず、`.env` ファイルから読み込みます。
 
 ```bash
-docker compose up -d mysql
+cp .env.example .env
 ```
 
-MySQL はデフォルトで以下の設定です。
+`.env` を開いて、`MYSQL_ROOT_PASSWORD` と `MYSQL_PASSWORD` に好きな値を設定してください。  
+ローカルのポート 3307 が使用中の場合は、`MYSQL_PORT` も変更してください。
 
-| 項目 | 値 |
-| --- | --- |
-| Host | localhost |
-| Port | 3307 |
-| Database | cash_management |
-| User | root |
-| Password | 123456 |
+### 2. 起動する
 
-その後、Spring Boot を起動します。
-
-```bash
-./mvnw spring-boot:run
-```
-
-ローカル起動の場合、API は以下でアクセスできます。
-
-```text
-http://localhost:9091
-```
-
-### 2. アプリも含めて Docker Compose で起動する場合
+アプリと MySQL をまとめて起動する場合：
 
 ```bash
 docker compose up -d --build
 ```
 
-Docker Compose でアプリまで起動した場合、設定上の API ポートは以下です。
+MySQL だけを Docker で起動し、アプリはローカルで動かす場合：
+
+```bash
+docker compose up -d mysql
+./mvnw spring-boot:run
+```
+
+どちらの場合も、API は以下でアクセスできます。
 
 ```text
-http://localhost:9090
+http://localhost:9091
 ```
+
+初回起動時に `userId=1` のデモ用データが登録されるので、Swagger UI からすぐに試せます。
+
+### DB の接続情報
+
+| 項目 | 値 |
+| --- | --- |
+| Host | localhost（自分の PC からのみ接続可能） |
+| Port | 3307（`.env` の `MYSQL_PORT`） |
+| Database | cash_management |
+| User | ledger_app（cash_management だけ操作できるアプリ専用ユーザー） |
 
 ## API リスト
 
@@ -135,8 +138,6 @@ http://localhost:9090
 
 ## Swagger アクセス先
 
-ローカル起動の場合：
-
 ```text
 http://localhost:9091/swagger-ui.html
 ```
@@ -152,8 +153,6 @@ OpenAPI JSON：
 ```text
 http://localhost:9091/v3/api-docs
 ```
-
-Docker Compose でアプリを起動した場合は、ポートを `9090` に変更してアクセスします。
 
 ## 主要機能スクリーンショット
 
@@ -180,8 +179,9 @@ Docker Compose でアプリを起動した場合は、ポートを `9090` に変
 - 削除は物理削除ではなく、`is_delete` を使った論理削除にしました。
 - 取引一覧では、日付、タイプ、口座、カテゴリ、キーワードで検索できるようにしました。
 - 統計機能では、MySQL の集計 SQL を使って月別収支、カテゴリ別支出、口座残高、予算使用状況を取得しています。
-- Swagger UI を追加して、API の確認や面接での説明をしやすくしました。
+- Swagger UI を追加して、ブラウザから API を確認・実行できるようにしました。
 - Docker を使って MySQL を簡単に起動できるようにしました。
+- DB のパスワードは `.env` で管理し、アプリは root ではなく専用ユーザーで接続するようにしました。
 
 ## 今後の改善点
 

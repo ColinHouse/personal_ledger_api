@@ -1,36 +1,29 @@
 services:
   app:
     build: .
-    container_name: springboot-demo-app
     depends_on:
       mysql:
-        condition: service_healthy
-      redis:
         condition: service_healthy
     environment:
       MYSQL_HOST: mysql
       MYSQL_PORT: 3306
-      MYSQL_DATABASE: cash_management
-      MYSQL_USERNAME: root
-      MYSQL_PASSWORD: 123456
-      REDIS_HOST: redis
-      REDIS_PORT: 6379
-      REDIS_DATABASE: 0
-      REDIS_PASSWORD: ""
-      SERVER_PORT: 9090
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?.env に設定してください（.env.example を参照）}
     ports:
-      - "9090:9090"
+      - "9091:9091"
     restart: unless-stopped
 
   mysql:
     image: mysql:8.4
-    container_name: springboot-demo-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: 123456
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?.env に設定してください（.env.example を参照）}
       MYSQL_DATABASE: cash_management
+      # アプリ専用ユーザー。cash_management だけ操作できる
+      MYSQL_USER: ledger_app
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       TZ: Asia/Tokyo
     ports:
-      - "3307:3306"
+      # 127.0.0.1 を付けて自分の PC からだけ接続できるようにする（付けないと外部に公開される）
+      - "127.0.0.1:${MYSQL_PORT:-3307}:3306"
     volumes:
       - mysql-data:/var/lib/mysql
       - ./docker/mysql/init:/docker-entrypoint-initdb.d:ro
@@ -45,21 +38,5 @@ services:
       retries: 10
     restart: unless-stopped
 
-  redis:
-    image: redis:7.4-alpine
-    container_name: springboot-demo-redis
-    ports:
-      - "6380:6379"
-    volumes:
-      - redis-data:/data
-    command: ["redis-server", "--appendonly", "yes"]
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-    restart: unless-stopped
-
 volumes:
   mysql-data:
-  redis-data:
