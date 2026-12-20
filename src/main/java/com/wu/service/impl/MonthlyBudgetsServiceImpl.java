@@ -32,7 +32,6 @@ public class MonthlyBudgetsServiceImpl extends ServiceImpl<MonthlyBudgetsMapper,
     implements MonthlyBudgetsService {
 
     private static final int NOT_DELETED = 0;
-    private static final int DELETED = 1;
     private static final String EXPENSE = "EXPENSE";
 
     @Resource
@@ -120,10 +119,9 @@ public class MonthlyBudgetsServiceImpl extends ServiceImpl<MonthlyBudgetsMapper,
     @Override
     public void deleteBudget(Long id, Long userId) {
         MonthlyBudgets budget = getActiveBudget(id, userId);
-        budget.setIsDelete(DELETED);
-        budget.setUpdateUser(userId);
-        budget.setUpdateTime(LocalDateTime.now());
-        updateById(budget);
+        // 预算只是设置，不是账目，不需要保留历史，所以直接物理删除。
+        // 如果软删除，旧行会一直占着唯一索引（用户+分类+月份），同一个预算就无法重新创建。
+        removeById(budget.getId());
     }
 
     private MonthlyBudgets getActiveBudget(Long id, Long userId) {

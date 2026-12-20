@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/ledger/budgets")
 @Validated
-@Tag(name = "月次予算管理", description = "月次予算の検索、登録、更新、論理削除。中文：月度预算的查询、新增、修改和软删除")
+@Tag(name = "月次予算管理", description = "月次予算の検索、登録、更新、削除。中文：月度预算的查询、新增、修改和删除")
 public class MonthlyBudgetsController {
 
     @Resource
@@ -70,7 +70,7 @@ public class MonthlyBudgetsController {
         return AjaxResult.success(monthlyBudgetsService.updateBudget(id, request));
     }
 
-    @Operation(summary = "予算を削除", description = "予算IDと userId に基づいて予算を論理削除します。中文：根据预算ID和 userId 软删除预算")
+    @Operation(summary = "予算を削除", description = "予算IDと userId に基づいて予算を物理削除します。中文：根据预算ID和 userId 物理删除预算")
     @PostMapping("/delete/{id}")
     public AjaxResult<Void> deleteBudget(
             @Parameter(description = "予算ID。中文：预算ID", required = true, example = "1")
