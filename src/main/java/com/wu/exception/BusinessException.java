@@ -2,24 +2,23 @@ package com.wu.exception;
 
 import com.wu.util.ErrorEnum;
 import lombok.Getter;
+import org.springframework.http.HttpStatus;
 
 @Getter
 public class BusinessException extends RuntimeException {
 
     private final Integer code;
     private final String message;
+    private final HttpStatus httpStatus;
 
     public BusinessException(ErrorEnum errorEnum) {
-        this(errorEnum.getCode(), errorEnum.getMessage());
+        this(errorEnum, errorEnum.getMessage());
     }
 
     public BusinessException(ErrorEnum errorEnum, String message) {
-        this(errorEnum.getCode(), message);
-    }
-
-    public BusinessException(Integer code, String message) {
         super(message);
-        this.code = code;
+        this.code = errorEnum.getCode();
         this.message = message;
+        this.httpStatus = errorEnum.getHttpStatus();
     }
 }

@@ -2,6 +2,7 @@ package com.wu.dto.transactions;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
@@ -29,6 +30,7 @@ public class LedgerTransactionsUpdateRequestDto {
 
     @Schema(description = "金額。0より大きい必要があります。中文：金额，必须大于0", example = "900.00")
     @DecimalMin(value = "0.01", message = "金额必须大于0")
+    @Digits(integer = 16, fraction = 2, message = "金额最多16位整数、2位小数")
     private BigDecimal amount;
 
     @Schema(description = "取引日。中文：交易日期", example = "2026-05-02")

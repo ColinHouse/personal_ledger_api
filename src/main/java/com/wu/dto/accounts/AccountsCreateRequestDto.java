@@ -2,6 +2,7 @@ package com.wu.dto.accounts;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -29,6 +30,7 @@ public class AccountsCreateRequestDto {
 
     @Schema(description = "初期残高。空の場合は0になります。中文：初始余额，空时默认为0", example = "10000.00")
     @DecimalMin(value = "0.00", message = "初始余额不能小于0")
+    @Digits(integer = 16, fraction = 2, message = "金额最多16位整数、2位小数")
     private BigDecimal initialBalance;
 
     @Schema(description = "通貨。空の場合はJPYになります。中文：币种，空时默认为 JPY", example = "JPY")

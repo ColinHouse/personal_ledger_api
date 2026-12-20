@@ -2,6 +2,7 @@ package com.wu.dto.budgets;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -28,5 +29,6 @@ public class MonthlyBudgetsCreateRequestDto {
     @Schema(description = "予算金額。0より大きい必要があります。中文：预算金额，必须大于0", example = "50000.00")
     @NotNull(message = "金额不能为空")
     @DecimalMin(value = "0.01", message = "金额必须大于0")
+    @Digits(integer = 16, fraction = 2, message = "金额最多16位整数、2位小数")
     private BigDecimal amount;
 }

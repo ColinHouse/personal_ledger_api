@@ -175,7 +175,7 @@ http://localhost:9091/v3/api-docs
 - Controller、Service、Mapper、DTO、VO に分けて、役割を分かりやすくしました。
 - すべてのレスポンスを `AjaxResult` で統一しました。
 - Service 層で業務チェックを行い、エラー時は `BusinessException` を投げるようにしました。
-- `GlobalExceptionHandler` を使って、エラー応答の形式を統一しました。
+- `GlobalExceptionHandler` を使って、エラー応答の形式を統一しました。HTTP ステータスも内容に合わせて返します（例：存在しない場合は 404、重複は 409）。
 - 削除は物理削除ではなく、`is_delete` を使った論理削除にしました。
 - 取引一覧では、日付、タイプ、口座、カテゴリ、キーワードで検索できるようにしました。
 - 統計機能では、MySQL の集計 SQL を使って月別収支、カテゴリ別支出、口座残高、予算使用状況を取得しています。

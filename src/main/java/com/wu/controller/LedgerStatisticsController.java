@@ -40,7 +40,7 @@ public class LedgerStatisticsController {
             @Parameter(description = "ユーザーID。中文：用户ID", required = true, example = "1")
             @RequestParam @NotNull(message = "userId不能为空") @Positive(message = "userId必须大于0") Long userId,
             @Parameter(description = "年。中文：年份", required = true, example = "2026")
-            @RequestParam @NotNull(message = "年份不能为空") @Min(value = 1, message = "年份必须大于0") Integer year,
+            @RequestParam @NotNull(message = "年份不能为空") @Min(value = 1, message = "年份必须大于0") @Max(value = 2100, message = "年份不能超过2100") Integer year,
             @Parameter(description = "月。1から12まで。中文：月份，1 到 12", required = true, example = "5")
             @RequestParam @NotNull(message = "月份不能为空") @Min(value = 1, message = "月份必须在1到12之间") @Max(value = 12, message = "月份必须在1到12之间") Integer month) {
         validateUserId(userId);
@@ -54,7 +54,7 @@ public class LedgerStatisticsController {
             @Parameter(description = "ユーザーID。中文：用户ID", required = true, example = "1")
             @RequestParam @NotNull(message = "userId不能为空") @Positive(message = "userId必须大于0") Long userId,
             @Parameter(description = "年。中文：年份", required = true, example = "2026")
-            @RequestParam @NotNull(message = "年份不能为空") @Min(value = 1, message = "年份必须大于0") Integer year,
+            @RequestParam @NotNull(message = "年份不能为空") @Min(value = 1, message = "年份必须大于0") @Max(value = 2100, message = "年份不能超过2100") Integer year,
             @Parameter(description = "月。1から12まで。中文：月份，1 到 12", required = true, example = "5")
             @RequestParam @NotNull(message = "月份不能为空") @Min(value = 1, message = "月份必须在1到12之间") @Max(value = 12, message = "月份必须在1到12之间") Integer month) {
         validateUserId(userId);
