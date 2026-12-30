@@ -16,7 +16,8 @@ trap 'rm -rf "$work"' EXIT
 umask 077
 
 gh api "repos/$REPO/actions/runs/$run" | jq -e --arg sha "$commit" --arg repo "$REPO" '
-    .head_sha == $sha and .head_branch == "feat/ledger-agent" and .head_repository.full_name == $repo
+    .head_sha == $sha and .head_repository.full_name == $repo
+    and (.head_branch == "main" or .head_branch == "feat/ledger-agent")
     and .event == "push" and .path == ".github/workflows/ci.yml" and .conclusion == "success"
   ' >/dev/null
 gh run download "$run" --repo "$REPO" --name "ledger-$commit" --dir "$work"

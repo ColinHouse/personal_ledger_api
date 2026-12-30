@@ -38,13 +38,13 @@ App Service のアプリ設定で以下を指定します。秘密値はラン�
 
 ## 3. 手元から承認して配布する
 
-GitHub CLI、Azure CLI、jq、Node.js 22、unzip、shasum を用意し、必要な権限を持つアカウントでログインします。Actions の結果と差分をレビュー後、配布先と承認したコミットを指定します。
+GitHub CLI、Azure CLI、jq、Node.js 22、unzip、shasum を用意し、必要な権限を持つアカウントでログインします。通常は `main` への push で成功した実行を選び、Actions の結果と差分をレビューしてから配布先と承認したコミットを指定します。マージ前の版に戻せるよう、配布スクリプトは従来の `feat/ledger-agent` の実行も受け付けます。マージだけではデプロイされません。
 
 ```bash
 export AZURE_SUBSCRIPTION='<subscription>'
 export AZURE_GROUP='<resource-group>'
 export AZURE_APP='<app-name>'
-gh run list --repo ColinHouse/personal_ledger_api --branch feat/ledger-agent --event push
+gh run list --repo ColinHouse/personal_ledger_api --branch main --event push --workflow ci.yml
 ./scripts/deploy-azure.sh <run-id> <full-commit-sha>
 ```
 
