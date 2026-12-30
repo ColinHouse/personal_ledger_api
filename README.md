@@ -117,6 +117,13 @@ npm --prefix frontend run build
 
 HTTP クライアントからは `Authorization: Bearer <token>` を付けます。[IntelliJ 用のリクエスト例](src/test-api.http) では、ログイン後にトークンを自動で保存します。OpenAPI 仕様は [こちら](http://localhost:9091/v3/api-docs) から確認できます。
 
+### 4. 自分専用のサンプルで下書きと承認を試す
+
+1. ローカルの Swagger UI で `POST /api/auth/demo` を実行します。使い捨ての家計簿が作られます。上の手順で認証していた場合は **Authorize → Logout** して、今回の `data.token` で認証し直します。
+2. `POST /api/agent/chat` の **Try it out → Execute** で表示例を送ります。`useAi: false` で Java のルールを使用するため、モデルの利用枠を消費しません。`data.draft.amount` が 850 であることを確認し、`data.draft.id` を控えます。
+3. `POST /api/agent/confirm` の `draftId` にその ID を指定します。同じリクエストをもう一度送ると 404 になります。取り消したい場合は、承認する前に `POST /api/agent/cancel` に同じ ID を送ります。
+4. `POST /api/agent/chat` の `message` を「今月の予算はあといくら？」に変えて送ります。承認した場合の食費の残りは 47,100 円、取り消した場合は 47,950 円です。
+
 デモアカウントの認証情報は公開されています。Compose の接続先はローカルに限定しています。実際の家計データをデモに登録しないでください。
 
 ### DB の接続情報

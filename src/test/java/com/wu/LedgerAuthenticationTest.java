@@ -39,6 +39,16 @@ class LedgerAuthenticationTest {
     private AccountsService accountsService;
 
     @Test
+    void swaggerAttachesTheBearerTokenToAgentAndSetupRequests() throws Exception {
+        var spec = mvc.perform(get("/v3/api-docs")).andExpect(status().isOk());
+        for (String path : new String[]{"/api/agent/chat", "/api/agent/confirm", "/api/agent/cancel", "/api/ledger/setup"}) {
+            spec.andExpect(jsonPath("$.paths['" + path + "'].post.security[0].bearerAuth").isArray());
+        }
+        spec.andExpect(jsonPath("$.paths['/api/auth/demo'].post.security").doesNotExist())
+                .andExpect(jsonPath("$.components.schemas.Chat.properties.useAi.example").value(false));
+    }
+
+    @Test
     void anonymousRequestsStopBeforeTheController() throws Exception {
         mvc.perform(get(ACCOUNTS).param("userId", "2"))
                 .andExpect(status().isUnauthorized())
