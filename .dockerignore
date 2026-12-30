@@ -4,4 +4,12 @@ target/
 .vscode/
 *.iml
 .env
+.env.*
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+*.mv.db
+*.trace.db
+*.log
 docs/

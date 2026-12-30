@@ -9,4 +9,6 @@ public interface AuthService {
     void register(RegisterRequestDto request);
 
     LoginVo login(LoginRequestDto request);
+
+    LoginVo demo();
 }

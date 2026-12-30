@@ -1,4 +1,15 @@
 .env
+.env.*
+!.env.example
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+*.mv.db
+*.trace.db
+*.lock.db
+src/main/resources/build-revision.properties
+*.log
 target/
 .mvn/wrapper/maven-wrapper.jar
 !**/src/main/**/target/

@@ -1,0 +1,32 @@
+# Single-instance demo. Keep the database outside wwwroot so a JAR release preserves it.
+spring:
+  datasource:
+    url: jdbc:h2:file:${LEDGER_DB_PATH:/home/data/hibicho/ledger};MODE=MySQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_ON_EXIT=FALSE;TRACE_LEVEL_FILE=0
+    driver-class-name: org.h2.Driver
+    username: ledger_app
+    password: ${LEDGER_DB_PASSWORD}
+    hikari:
+      maximum-pool-size: 5
+      minimum-idle: 1
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/01-ledger-schema.sql,classpath:db/cloud-bootstrap.sql
+  h2:
+    console:
+      enabled: false
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+server:
+  address: 0.0.0.0
+  tomcat:
+    threads:
+      max: 32
+      min-spare: 2
+    max-connections: 128
+  error:
+    include-message: never
+    include-stacktrace: never

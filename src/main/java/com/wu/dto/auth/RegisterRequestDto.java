@@ -20,4 +20,7 @@ public class RegisterRequestDto {
     @Size(min = 8, max = 64, message = "密码长度必须在8到64之间")
     @ToString.Exclude
     private String password;
+
+    @Schema(description = "日々帳の初期口座とカテゴリを作成。中文：为网页用户创建默认账户和分类")
+    private boolean initializeLedger;
 }

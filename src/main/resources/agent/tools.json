@@ -1,0 +1,154 @@
+[
+  {
+    "type": "function",
+    "function": {
+      "name": "monthly_summary",
+      "description": "Income, expenses and net result for a month, including how much was spent.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "description": "YYYY-MM, use selected month unless explicitly specified."
+          }
+        },
+        "required": [
+          "month"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "category_spending",
+      "description": "Monthly spending broken down by category, including food or transit expense questions.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "description": "YYYY-MM, use selected month unless explicitly specified."
+          }
+        },
+        "required": [
+          "month"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "budget_status",
+      "description": "Monthly category budgets, amount spent, amount remaining.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "description": "YYYY-MM, use selected month unless explicitly specified."
+          }
+        },
+        "required": [
+          "month"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "account_balances",
+      "description": "Current balance of each account, all dates.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "prepare_transaction",
+      "description": "Propose a single past or present transaction in whole yen. No writes. Never invent amounts.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "INCOME",
+              "EXPENSE"
+            ]
+          },
+          "amount": {
+            "type": "integer",
+            "description": "Exact positive yen stated in digits in the message."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "食費",
+              "交通費",
+              "日用品",
+              "家賃",
+              "娯楽",
+              "その他",
+              "給与",
+              "臨時収入"
+            ]
+          },
+          "account": {
+            "type": "string",
+            "enum": [
+              "CASH",
+              "BANK"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "description": "YYYY-MM-DD. Default today (Tokyo)."
+          },
+          "description": {
+            "type": "string",
+            "description": "Short item or purpose in the user's language, no amounts or dates."
+          }
+        },
+        "required": [
+          "type",
+          "amount",
+          "category",
+          "account",
+          "date",
+          "description"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "clarify",
+      "description": "For unclear, unsupported, unsafe or multiple actions or missing amount.",
+      "strict": true,
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      }
+    }
+  }
+]

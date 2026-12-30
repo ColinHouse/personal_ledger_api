@@ -22,6 +22,12 @@ public class AuthController {
     @Resource
     private AuthService authService;
 
+    @Operation(summary = "専用のサンプル家計簿を作成。中文：体验独立的演示账本")
+    @PostMapping("/demo")
+    public AjaxResult<LoginVo> demo() {
+        return AjaxResult.success(authService.demo());
+    }
+
     @Operation(summary = "ユーザー登録", description = "新しいユーザーを登録します。ユーザー名は重複できません。中文：注册新用户，用户名不能重复")
     @PostMapping("/register")
     public AjaxResult<Void> register(@RequestBody @Valid RegisterRequestDto request) {
