@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
-import { Trash2, X } from '@lucide/vue'
+import { ChevronDown, Trash2, X } from '@lucide/vue'
 import { api, today, yen, type Account, type Category, type Direction, type Row } from './api'
 import { direction, errorText, label, tr } from './language'
 
@@ -73,18 +73,26 @@ onMounted(() => modal.value?.showModal())
           </label>
           <div class="pair">
             <label>{{ tr('カテゴリ','分类') }}
-              <select v-model="data.categoryId" name="category" required>
-                <option v-for="c of choices" :key="c.id" :value="c.id">{{ label(c.name) }}</option>
-              </select>
+              <span class="select-control">
+                <select v-model="data.categoryId" name="category" required>
+                  <option v-for="c of choices" :key="c.id" :value="c.id">{{ label(c.name) }}</option>
+                </select>
+                <ChevronDown aria-hidden="true" />
+              </span>
             </label>
             <label>{{ tr('口座','账户') }}
-              <select v-model="data.accountId" name="account" required>
-                <option v-for="a of accounts" :key="a.id" :value="a.id">{{ label(a.name) }}</option>
-              </select>
+              <span class="select-control">
+                <select v-model="data.accountId" name="account" required>
+                  <option v-for="a of accounts" :key="a.id" :value="a.id">{{ label(a.name) }}</option>
+                </select>
+                <ChevronDown aria-hidden="true" />
+              </span>
             </label>
           </div>
           <label>{{ tr('日付','日期') }}
-            <input v-model="data.transactionDate" name="date" type="date" min="1900-01-01" max="2100-12-31" required />
+            <span class="date-control">
+              <input v-model="data.transactionDate" name="date" type="date" min="1900-01-01" max="2100-12-31" required />
+            </span>
           </label>
         </template>
         <div v-if="error" class="error" role="alert">{{ error }}</div>

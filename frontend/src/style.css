@@ -62,7 +62,7 @@ h2 { font-size: 1.4rem; letter-spacing: .02em; }
 .login, dialog { padding: 1.95rem 2.1rem; width: min(100%, 26rem); border-radius: 1rem; }
 .login h1 { font-size: 1.92rem; margin-bottom: 1.4rem; }
 .login label, dialog label { display: grid; gap: .5rem; font-weight: 600; margin-bottom: 1.17rem; }
-label input, select { width: 100%; min-height: 2.72rem; border-radius: .49rem; border: 1px solid #bac8d6;
+label input, select, .date-control { width: 100%; min-height: 2.72rem; border-radius: .49rem; border: 1px solid #bac8d6;
   background: white; padding: .48rem .72rem; min-width: 0; font-weight: 400; }
 .login button { width: 100%; }
 .login .main-action { margin: .55rem 0 .85rem; }
@@ -182,9 +182,20 @@ dialog { border: 1px solid var(--line); color: inherit; max-width: calc(100% - 2
 dialog::backdrop { background: #0b202458; }
 dialog header, .actions { justify-content: space-between; gap: .7rem; }
 dialog header { margin-bottom: 1.15rem; }
-dialog fieldset { min-width: 0; }
+dialog fieldset { margin: 0; padding: 0; border: 0; min-inline-size: 0; }
 dialog p { overflow-wrap: anywhere; }
-dialog label { min-width: 0; margin-bottom: .86rem; gap: .36rem; }
+dialog label { min-width: 0; grid-template-columns: minmax(0, 1fr); margin-bottom: .86rem; gap: .36rem; }
+/* Give the outer box the padding so mobile date controls cannot add it to their own width. */
+.date-control { display: flex; align-items: center; padding-block: 0; }
+.date-control input { flex: 1 1 0; width: 0; min-width: 0; max-width: 100%; min-height: calc(2.72rem - 2px);
+  margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; -webkit-appearance: none; appearance: none; }
+.date-control input::-webkit-date-and-time-value { min-width: 0; text-align: left; }
+.date-control:focus-within { outline: 3px solid #308c92; outline-offset: 3px; }
+.date-control input:focus-visible { outline: none; }
+.select-control { position: relative; min-width: 0; }
+.select-control select { display: block; margin: 0; padding-right: 2rem; -webkit-appearance: none; appearance: none; }
+.select-control svg { position: absolute; top: 50%; right: .55rem; width: 1.12rem; height: 1.12rem;
+  transform: translateY(-50%); color: var(--muted); pointer-events: none; }
 .toggle, .pair { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem; }
 .toggle { padding: .3rem; background: var(--soft); border-radius: .6rem; gap: .15rem; margin-bottom: 1rem; }
 .toggle button { padding: .38rem; }
@@ -284,6 +295,8 @@ dialog label { min-width: 0; margin-bottom: .86rem; gap: .36rem; }
   .category-icon { width: 2.48rem; height: 2.48rem; }
   .pagination { font-size: .92rem; }
   .login, dialog { padding: 1.42rem 1.31rem; }
+  dialog label input, dialog select, dialog .date-control { min-height: 44px; }
+  dialog .date-control input { min-height: 42px; }
   .login h1 { font-size: 1.72rem; }
   .entry-screen { padding: 1.4rem 1rem 3rem; }
   .actions .secondary, .actions .main-action { font-size: 1rem; }
