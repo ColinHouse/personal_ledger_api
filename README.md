@@ -8,6 +8,8 @@
 2. 「今月の予算はあといくら？」を選択します。食費の予算 50,000 円に対し、使用額 2,050 円、残額 **47,950 円** です。
 3. 「入力例を見る」からランチ 850 円の下書きを作ります。収支の差額はまだ 188,950 円です。「記録する」を押すと差額は 188,100 円、食費の残額は **47,100 円** になります。
 
+回答の下の「処理の詳細」を開くと、選択されたツール名と記帳の有無を確認できます。
+
 公開環境は試用専用です。実際の家計データ、個人情報、他のサイトで使用中のパスワードは入力しないでください。デモのログインは 2 時間有効です。クラウドでは、作成から 3 時間以上経過したデモ用の帳簿を次回のデモ開始時に削除します。登録アカウントはこの自動削除の対象外です。
 
 ## 家計簿アシスタント
@@ -21,8 +23,8 @@
 | 下書き | 今日のランチ、850円 | 内容を表示し、承認まで保存を保留 |
 | 聞き返し | 金額がない、対象外の操作 | 書き込まず入力例を表示 |
 
-- AI が有効な場合、[AzureToolClient](src/main/java/com/wu/agent/AzureToolClient.java) は 1 回の入力につき最大 1 回、Azure OpenAI の GPT-5 nano に[定義済みのツール](src/main/resources/agent/tools.json)を選ばせます。送信するのは入力文、東京の当日、表示月、固定の指示とツール定義です。JWT、既存の明細、会話履歴は送信しません。
-- [ToolCall](src/main/java/com/wu/agent/ToolCall.java) で形式や金額を確認し、[LedgerAgent](src/main/java/com/wu/agent/LedgerAgent.java) が本人の口座とカテゴリに対応付けます。集計結果は Java が DB から取得します。DB 更新用のツールはモデルに公開していません。
+- AI が有効な場合、[AzureToolClient](src/main/java/com/wu/agent/AzureToolClient.java) は 1 回の入力につき最大 1 回、Azure OpenAI の GPT-5 nano に[定義済みのツール](src/main/resources/agent/tools.json)を選ばせます。送信するのは入力文、固定の指示とツール定義です。JWT、既存の明細、会話履歴は送信しません。
+- [ToolCall](src/main/java/com/wu/agent/ToolCall.java) で形式や金額を確認します。「今日」「先月」などの解釈は[Java 側](src/main/java/com/wu/agent/LedgerDates.java)で統一し、[LedgerAgent](src/main/java/com/wu/agent/LedgerAgent.java) が本人の口座とカテゴリに対応付けます。集計結果は Java が DB から取得します。DB 更新用のツールはモデルに公開していません。
 - 下書きは利用者ごとに 1 件、最長 10 分間メモリに保持します。確認・取消時に本人と ID を照合し、同時に確認しても 1 回しか取り出せません。再起動や書き込み失敗で下書きは失われます。通信が途切れたら、再入力前に履歴を確認してください。
 - デモでは AI を初期状態で有効にし、登録利用者は手動で選択します。接続障害・回数上限・未設定時は Java のルールを使い、回答の下に処理方法を表示します。ルールは限定的な語彙に対応し、複雑な日付や外貨換算には対応していません。
 - 音声入力は対応ブラウザの音声認識を使用し、文字を入力欄に入れるだけです。ブラウザによっては音声が外部サービスで処理されます。送信前に認識結果を修正できます。画面とアシスタントの記帳は日本円単位です。
@@ -90,7 +92,7 @@ cp .env.example .env
 Docker Compose でアプリと MySQL をまとめて起動します。
 
 ```bash
-docker compose up -d --build
+docker compose up -d --build --wait
 ```
 
 [日々帳を開く](http://localhost:9091/) と、新しいサンプルを試せます。ローカルの既定はルール処理で、API キーは不要です。

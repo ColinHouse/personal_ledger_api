@@ -16,14 +16,10 @@ final class RulesPlanner {
         if (text.matches(".*(削除|消し|消す|変更|修正|振替|删除|删掉|修改|转账|預金移動|他人|SQL).*")) {
             return ToolCall.clarify();
         }
-        YearMonth month = selected;
-        if (text.matches(".*(今月|本月|这个月).*")) {
-            month = YearMonth.from(today);
-        } else if (text.matches(".*(先月|上月|上个月).*")) {
-            month = YearMonth.from(today).minusMonths(1);
-        }
-        Matcher number = AMOUNT.matcher(text);
+        YearMonth month = LedgerDates.reportingMonth(text, today, selected);
+        Matcher number = AMOUNT.matcher(LedgerDates.withoutMonth(LedgerDates.withoutDate(text)));
         if (!number.find()) {
+            if (month == null) return ToolCall.clarify();
             if (text.matches(".*(予算|预算).*")) {
                 return new ToolCall("budget_status", month, null);
             }
@@ -39,6 +35,8 @@ final class RulesPlanner {
             return ToolCall.clarify();
         }
         String digits = number.group();
+        LocalDate date = LedgerDates.transactionDate(text, today);
+        text = LedgerDates.withoutDate(text);
         if (digits.length() > 9 || number.find() || text.matches(".*(月|明日|明天|先週|上周|予定|来週|\\?|いくら|多少|预算|予算|ドル|人民币|(?<!日)元|USD|\\$).*")) {
             return ToolCall.clarify();
         }
@@ -63,8 +61,7 @@ final class RulesPlanner {
         }
         String account = text.contains("現金") || text.contains("现金") ? "CASH"
                 : income || text.contains("銀行") || text.contains("银行") ? "BANK" : "CASH";
-        LocalDate date = text.matches(".*(昨日|昨天).*") ? today.minusDays(1) : today;
-        String label = text.replaceAll("(今日の?|今天|昨日の?|昨天|現金で|现金|支出|花了|记一笔|¥|[0-9]+\\s*(日元|円|块)?)", "")
+        String label = text.replaceAll("(今日の?|今天|一?昨日の?|昨天|前天|現金で|现金|支出|花了|记一笔|¥|[0-9]+\\s*(日元|円|块)?)", "")
                 .replaceAll("(払った|使った|支払いました)$", "")
                 .replaceAll("^[\\s、,。]+|[\\s、,。]+$", "");
         ToolCall.Entry entry = new ToolCall.Entry(Long.parseLong(digits), income ? "INCOME" : "EXPENSE",

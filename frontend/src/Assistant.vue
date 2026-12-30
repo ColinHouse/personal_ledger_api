@@ -17,6 +17,7 @@ const error = ref('')
 const thinking = ref(false)
 const deciding = ref(false)
 const useAi = ref(props.demo && props.aiConfigured)
+const requestedAi = ref(false)
 watch(() => props.aiConfigured, enabled => useAi.value = props.demo && enabled)
 const examples = computed(() => [
   tr('今日のランチ、850円', '今天午餐 850 日元'),
@@ -32,12 +33,13 @@ async function ask(message: string) {
   if (thinking.value || deciding.value || pending.value || listening.value || !message.trim()) return
   const request = message.trim()
   question.value = request
+  requestedAi.value = useAi.value
   result.value = null
   notice.value = error.value = voiceError.value = text.value = ''
   thinking.value = true
   try {
     result.value = await api<AgentReply>('agent/chat', {
-      message: request, month: props.month, locale: zh.value ? 'zh' : 'ja', useAi: useAi.value,
+      message: request, month: props.month, locale: zh.value ? 'zh' : 'ja', useAi: requestedAi.value,
     })
   } catch (cause) {
     error.value = errorText(cause)
@@ -113,7 +115,21 @@ function localizedReport(message: string) {
         <div v-if="thinking" class="bubble waiting"><LoaderCircle class="spin" :size="18" />{{ tr('確認しています…','处理中…') }}</div>
         <template v-if="result">
           <div class="bubble">{{ pending ? tr('この内容で記録しますか？','按以下内容记账吗？') : localizedReport(result.message) }}</div>
-          <div class="source">{{ result.source === 'azure' ? 'Azure AI' : tr('ローカルルール','本地规则') }}</div>
+          <details class="explain">
+            <summary>
+              <span class="source">{{ result.source === 'azure' ? 'Azure AI' : tr('ローカルルール','本地规则') }}</span>
+              · {{ tr('処理の詳細','查看处理过程') }}
+            </summary>
+            <div>
+              <code>{{ result.tool }}</code>
+              <p v-if="requestedAi && result.source === 'rules'">
+                {{ tr('AI を利用できなかったため、Java のルールを使いました。','本次 AI 不可用，已改用 Java 规则。') }}
+              </p>
+              <p v-if="pending">{{ tr('Java が入力金額と本人の口座を照合。未記録の下書きです。10分以内に確認してください。','Java 已核对原句中的金额和本人账户。这是草稿，尚未入账，请在 10 分钟内确认。') }}</p>
+              <p v-else-if="result.kind === 'report'">{{ tr('Java が本人の明細から集計しました。記録の変更はありません。','Java 根据你账本里的数据计算了结果，没有增删或修改流水。') }}</p>
+              <p v-else>{{ tr('記録の変更はありません。入力内容をご確認ください。','未修改账本，请确认输入内容。') }}</p>
+            </div>
+          </details>
           <template v-if="pending">
             <dl class="draft" data-testid="draft">
               <div><dt>{{ direction(pending.type) }}</dt><dd>{{ yen(pending.amount) }}</dd></div>

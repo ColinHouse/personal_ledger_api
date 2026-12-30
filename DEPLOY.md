@@ -44,7 +44,7 @@ GitHub CLI、Azure CLI、jq、Node.js 22、unzip、shasum を用意し、必要�
 export AZURE_SUBSCRIPTION='<subscription>'
 export AZURE_GROUP='<resource-group>'
 export AZURE_APP='<app-name>'
-gh run list --repo ColinHouse/personal_ledger_api --branch feat/ledger-agent --workflow ci.yml
+gh run list --repo ColinHouse/personal_ledger_api --branch feat/ledger-agent --event push
 ./scripts/deploy-azure.sh <run-id> <full-commit-sha>
 ```
 

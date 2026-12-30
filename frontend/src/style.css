@@ -149,7 +149,12 @@ label input, select { width: 100%; min-height: 2.72rem; border-radius: .49rem; b
 .spin { animation: turn 1s linear infinite; }
 @keyframes turn { to { transform: rotate(1turn); } }
 .receipt svg { flex-shrink: 0; color: var(--teal); }
-.source { font-size: .73rem; color: var(--muted); margin: .26rem 0 .48rem .34rem; }
+.explain { font-size: .73rem; color: var(--muted); margin: .26rem 0 .48rem .34rem; }
+.explain summary { cursor: pointer; color: #365f5c; width: fit-content; }
+.explain summary:hover { text-decoration: underline; }
+.explain > div { margin-top: .5rem; padding: .65rem; background: #f3f7f8; border-radius: .5rem; font-size: .86rem; }
+.explain code { font-size: .96em; color: var(--teal); }
+.explain p { margin-top: .33rem; }
 .draft { width: 100%; padding: .12rem .93rem; border-radius: .53rem; border: 1px solid var(--line); }
 .draft div { display: flex; justify-content: space-between; gap: .7rem; padding: .4rem 0; font-size: 1.02rem; line-height: 1.4; }
 .draft div + div { border-top: 1px solid #d8e2e9; }
@@ -265,7 +270,7 @@ dialog label { min-width: 0; margin-bottom: .86rem; gap: .36rem; }
   .decisions { margin-top: .87rem; gap: .65rem; }
   .decisions button { font-size: 1.03rem; min-height: 2.55rem; }
   .my-question { margin-bottom: .65rem; }
-  .source { margin: .17rem 0 .36rem .36rem; }
+  .explain { margin: .17rem 0 .36rem .36rem; font-size: .78rem; }
   .send { padding-block: .18rem; gap: .32rem; }
   .send .icon { width: 2rem; }
   .privacy { font-size: .69rem; }

@@ -66,9 +66,9 @@ class AzureToolClient {
             } else {
                 request.header("Authorization", "Bearer " + identityToken());
             }
-            request.POST(HttpRequest.BodyPublishers.ofString(payload(message, today, month).toString()));
+            request.POST(HttpRequest.BodyPublishers.ofString(payload(message).toString()));
             JsonNode response = send(request.build());
-            return Optional.of(decode(response, message, today));
+            return Optional.of(decode(response, message, today, month));
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
         } catch (IOException | RuntimeException failure) {
@@ -78,7 +78,7 @@ class AzureToolClient {
         return Optional.empty();
     }
 
-    ObjectNode payload(String message, LocalDate today, YearMonth month) {
+    ObjectNode payload(String message) {
         ObjectNode data = json.createObjectNode();
         data.put("model", model);
         data.put("max_completion_tokens", 512);
@@ -87,12 +87,12 @@ class AzureToolClient {
         data.put("parallel_tool_calls", false);
         data.set("tools", tools);
         var messages = data.putArray("messages");
-        messages.addObject().put("role", "system").put("content", instructions.formatted(today, month));
+        messages.addObject().put("role", "system").put("content", instructions);
         messages.addObject().put("role", "user").put("content", message);
         return data;
     }
 
-    ToolCall decode(JsonNode response, String message, LocalDate today) throws IOException {
+    ToolCall decode(JsonNode response, String message, LocalDate today, YearMonth selected) throws IOException {
         JsonNode choice = response.path("choices").path(0);
         JsonNode calls = choice.path("message").path("tool_calls");
         if (!"tool_calls".equals(choice.path("finish_reason").asText()) || !calls.isArray() || calls.size() != 1
@@ -100,7 +100,7 @@ class AzureToolClient {
             return ToolCall.clarify();
         }
         JsonNode fn = calls.get(0).path("function");
-        return ToolCall.parse(fn.path("name").asText(), json.readTree(fn.path("arguments").asText()), message, today);
+        return ToolCall.parse(fn.path("name").asText(), json.readTree(fn.path("arguments").asText()), message, today, selected);
     }
 
     private String identityToken() throws InterruptedException, IOException {

@@ -7,15 +7,8 @@
       "strict": true,
       "parameters": {
         "type": "object",
-        "properties": {
-          "month": {
-            "type": "string",
-            "description": "YYYY-MM, use selected month unless explicitly specified."
-          }
-        },
-        "required": [
-          "month"
-        ],
+        "properties": {},
+        "required": [],
         "additionalProperties": false
       }
     }
@@ -28,15 +21,8 @@
       "strict": true,
       "parameters": {
         "type": "object",
-        "properties": {
-          "month": {
-            "type": "string",
-            "description": "YYYY-MM, use selected month unless explicitly specified."
-          }
-        },
-        "required": [
-          "month"
-        ],
+        "properties": {},
+        "required": [],
         "additionalProperties": false
       }
     }
@@ -49,15 +35,8 @@
       "strict": true,
       "parameters": {
         "type": "object",
-        "properties": {
-          "month": {
-            "type": "string",
-            "description": "YYYY-MM, use selected month unless explicitly specified."
-          }
-        },
-        "required": [
-          "month"
-        ],
+        "properties": {},
+        "required": [],
         "additionalProperties": false
       }
     }
@@ -116,10 +95,6 @@
               "BANK"
             ]
           },
-          "date": {
-            "type": "string",
-            "description": "YYYY-MM-DD. Default today (Tokyo)."
-          },
           "description": {
             "type": "string",
             "description": "Short item or purpose in the user's language, no amounts or dates."
@@ -130,7 +105,6 @@
           "amount",
           "category",
           "account",
-          "date",
           "description"
         ],
         "additionalProperties": false
