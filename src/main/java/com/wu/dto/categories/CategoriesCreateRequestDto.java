@@ -2,7 +2,6 @@ package com.wu.dto.categories;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import lombok.Data;
@@ -10,10 +9,6 @@ import lombok.Data;
 @Data
 @Schema(description = "カテゴリ登録リクエスト。中文：新增分类请求")
 public class CategoriesCreateRequestDto {
-
-    @Schema(description = "ユーザーID。中文：用户ID", example = "1")
-    @NotNull(message = "userId不能为空")
-    private Long userId;
 
     @Schema(description = "カテゴリ名。中文：分类名称", example = "昼食")
     @NotBlank(message = "分类名称不能为空")

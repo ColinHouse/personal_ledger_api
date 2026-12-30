@@ -58,11 +58,11 @@ public class AccountsServiceImpl extends ServiceImpl<AccountsMapper, Accounts>
     }
 
     @Override
-    public AccountsVo createAccount(AccountsCreateRequestDto request) {
+    public AccountsVo createAccount(Long userId, AccountsCreateRequestDto request) {
         if (request == null) {
             throw new IllegalArgumentException("request body is required");
         }
-        validateUserExists(request.getUserId());
+        validateUserExists(userId);
         String name = requireText(request.getName(), "name");
         String type = normalizeAccountType(request.getType());
         BigDecimal initialBalance = request.getInitialBalance() == null
@@ -74,7 +74,7 @@ public class AccountsServiceImpl extends ServiceImpl<AccountsMapper, Accounts>
 
         LocalDateTime now = LocalDateTime.now();
         Accounts account = new Accounts();
-        account.setUserId(request.getUserId());
+        account.setUserId(userId);
         account.setName(name);
         account.setType(type);
         account.setInitialBalance(initialBalance);
@@ -82,20 +82,19 @@ public class AccountsServiceImpl extends ServiceImpl<AccountsMapper, Accounts>
         account.setRemark(request.getRemark());
         account.setCreateTime(now);
         account.setUpdateTime(now);
-        account.setCreateUser(request.getUserId());
-        account.setUpdateUser(request.getUserId());
+        account.setCreateUser(userId);
+        account.setUpdateUser(userId);
         account.setIsDelete(NOT_DELETED);
         save(account);
         return toVo(account);
     }
 
     @Override
-    public AccountsVo updateAccount(Long id, AccountsUpdateRequestDto request) {
+    public AccountsVo updateAccount(Long id, Long userId, AccountsUpdateRequestDto request) {
         if (request == null) {
             throw new IllegalArgumentException("request body is required");
         }
-        validateUserId(request.getUserId());
-        Accounts account = getActiveAccount(id, request.getUserId());
+        Accounts account = getActiveAccount(id, userId);
 
         if (request.getName() != null) {
             account.setName(requireText(request.getName(), "name"));
@@ -113,7 +112,7 @@ public class AccountsServiceImpl extends ServiceImpl<AccountsMapper, Accounts>
             account.setRemark(request.getRemark());
         }
         account.setUpdateTime(LocalDateTime.now());
-        account.setUpdateUser(request.getUserId());
+        account.setUpdateUser(userId);
         updateById(account);
         return toVo(account);
     }

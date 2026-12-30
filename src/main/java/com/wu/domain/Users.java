@@ -27,6 +27,11 @@ public class Users implements Serializable {
     private String username;
 
     /**
+     * 密码的 BCrypt 哈希，不是原密码
+     */
+    private String passwordHash;
+
+    /**
      * 邮箱，可选
      */
     private String email;

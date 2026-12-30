@@ -15,13 +15,13 @@ import com.wu.vo.LedgerTransactionsVo;
 */
 public interface LedgerTransactionsService extends IService<LedgerTransactions> {
 
-    PageResult<LedgerTransactionsVo> pageTransactions(LedgerTransactionsQueryRequestDto request);
+    PageResult<LedgerTransactionsVo> pageTransactions(Long userId, LedgerTransactionsQueryRequestDto request);
 
     LedgerTransactionsVo getTransaction(Long id, Long userId);
 
-    Long createTransaction(LedgerTransactionsCreateRequestDto request);
+    Long createTransaction(Long userId, LedgerTransactionsCreateRequestDto request);
 
-    void updateTransaction(Long id, LedgerTransactionsUpdateRequestDto request);
+    void updateTransaction(Long id, Long userId, LedgerTransactionsUpdateRequestDto request);
 
     void deleteTransaction(Long id, Long userId);
 }

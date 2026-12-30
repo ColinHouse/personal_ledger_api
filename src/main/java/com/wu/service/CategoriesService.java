@@ -18,9 +18,9 @@ public interface CategoriesService extends IService<Categories> {
 
     CategoriesVo getCategory(Long id, Long userId);
 
-    CategoriesVo createCategory(CategoriesCreateRequestDto request);
+    CategoriesVo createCategory(Long userId, CategoriesCreateRequestDto request);
 
-    CategoriesVo updateCategory(Long id, CategoriesUpdateRequestDto request);
+    CategoriesVo updateCategory(Long id, Long userId, CategoriesUpdateRequestDto request);
 
     void deleteCategory(Long id, Long userId);
 }

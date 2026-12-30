@@ -18,9 +18,9 @@ public interface AccountsService extends IService<Accounts> {
 
     AccountsVo getAccount(Long id, Long userId);
 
-    AccountsVo createAccount(AccountsCreateRequestDto request);
+    AccountsVo createAccount(Long userId, AccountsCreateRequestDto request);
 
-    AccountsVo updateAccount(Long id, AccountsUpdateRequestDto request);
+    AccountsVo updateAccount(Long id, Long userId, AccountsUpdateRequestDto request);
 
     void deleteAccount(Long id, Long userId);
 }

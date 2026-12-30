@@ -2,7 +2,6 @@ package com.wu.dto.transactions;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.time.LocalDate;
@@ -12,10 +11,6 @@ import org.springframework.format.annotation.DateTimeFormat;
 @Data
 @Schema(description = "収支記録ページ検索リクエスト。中文：流水分页查询请求")
 public class LedgerTransactionsQueryRequestDto {
-
-    @Schema(description = "ユーザーID。中文：用户ID", example = "1")
-    @NotNull(message = "userId不能为空")
-    private Long userId;
 
     @Schema(description = "ページ番号。1から開始します。中文：页码，从1开始", example = "1")
     @Min(value = 1, message = "pageNum必须大于0")

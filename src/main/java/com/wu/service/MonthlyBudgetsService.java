@@ -18,9 +18,9 @@ public interface MonthlyBudgetsService extends IService<MonthlyBudgets> {
 
     MonthlyBudgetsVo getBudget(Long id, Long userId);
 
-    MonthlyBudgetsVo createBudget(MonthlyBudgetsCreateRequestDto request);
+    MonthlyBudgetsVo createBudget(Long userId, MonthlyBudgetsCreateRequestDto request);
 
-    MonthlyBudgetsVo updateBudget(Long id, MonthlyBudgetsUpdateRequestDto request);
+    MonthlyBudgetsVo updateBudget(Long id, Long userId, MonthlyBudgetsUpdateRequestDto request);
 
     void deleteBudget(Long id, Long userId);
 }

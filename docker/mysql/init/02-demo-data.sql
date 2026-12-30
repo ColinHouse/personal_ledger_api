@@ -2,8 +2,9 @@
 -- ID は README・Swagger・test-api.http の例（userId=1, accountId=1, categoryId=3）に合わせています。
 SET NAMES utf8mb4;
 
-INSERT INTO users (id, username, display_name) VALUES
-    (1, 'demo', 'デモユーザー');
+-- パスワードは demo1234（BCrypt でハッシュ化した値を保存）
+INSERT INTO users (id, username, password_hash, display_name) VALUES
+    (1, 'demo', '$2a$10$PQzdG9jhf9t1lizjAHh2quxWsae9hFlOVfL3vTriNyjexobDCo0ja', 'デモユーザー');
 
 INSERT INTO accounts (id, user_id, name, type, initial_balance) VALUES
     (1, 1, '現金', 'CASH', 10000),

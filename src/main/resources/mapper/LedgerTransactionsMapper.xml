@@ -68,7 +68,7 @@
           ON t.category_id = c.id
          AND c.user_id = t.user_id
          AND c.is_delete = 0
-        WHERE t.user_id = #{query.userId}
+        WHERE t.user_id = #{userId}
           AND t.is_delete = 0
         <if test="query.startDate != null">
           AND t.transaction_date &gt;= #{query.startDate}

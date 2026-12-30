@@ -3,7 +3,6 @@ package com.wu.dto.budgets;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import java.math.BigDecimal;
 import lombok.Data;
@@ -11,10 +10,6 @@ import lombok.Data;
 @Data
 @Schema(description = "月次予算更新リクエスト。中文：修改月度预算请求")
 public class MonthlyBudgetsUpdateRequestDto {
-
-    @Schema(description = "ユーザーID。中文：用户ID", example = "1")
-    @NotNull(message = "userId不能为空")
-    private Long userId;
 
     @Schema(description = "支出カテゴリID。中文：支出分类ID", example = "3")
     private Long categoryId;

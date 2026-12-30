@@ -62,38 +62,38 @@ public class MonthlyBudgetsServiceImpl extends ServiceImpl<MonthlyBudgetsMapper,
     }
 
     @Override
-    public MonthlyBudgetsVo createBudget(MonthlyBudgetsCreateRequestDto request) {
+    public MonthlyBudgetsVo createBudget(Long userId, MonthlyBudgetsCreateRequestDto request) {
         if (request == null) {
             throw new IllegalArgumentException("request body is required");
         }
-        validateUserExists(request.getUserId());
+        validateUserExists(userId);
         validateId(request.getCategoryId(), "categoryId");
         String budgetMonth = normalizeBudgetMonth(request.getBudgetMonth());
         validateAmount(request.getAmount());
-        validateExpenseCategory(request.getCategoryId(), request.getUserId());
-        checkDuplicateBudget(request.getUserId(), request.getCategoryId(), budgetMonth, null);
+        validateExpenseCategory(request.getCategoryId(), userId);
+        checkDuplicateBudget(userId, request.getCategoryId(), budgetMonth, null);
 
         LocalDateTime now = LocalDateTime.now();
         MonthlyBudgets budget = new MonthlyBudgets();
-        budget.setUserId(request.getUserId());
+        budget.setUserId(userId);
         budget.setCategoryId(request.getCategoryId());
         budget.setBudgetMonth(budgetMonth);
         budget.setAmount(request.getAmount());
         budget.setCreateTime(now);
         budget.setUpdateTime(now);
-        budget.setCreateUser(request.getUserId());
-        budget.setUpdateUser(request.getUserId());
+        budget.setCreateUser(userId);
+        budget.setUpdateUser(userId);
         budget.setIsDelete(NOT_DELETED);
         save(budget);
-        return getBudget(budget.getId(), request.getUserId());
+        return getBudget(budget.getId(), userId);
     }
 
     @Override
-    public MonthlyBudgetsVo updateBudget(Long id, MonthlyBudgetsUpdateRequestDto request) {
+    public MonthlyBudgetsVo updateBudget(Long id, Long userId, MonthlyBudgetsUpdateRequestDto request) {
         if (request == null) {
             throw new IllegalArgumentException("request body is required");
         }
-        MonthlyBudgets budget = getActiveBudget(id, request.getUserId());
+        MonthlyBudgets budget = getActiveBudget(id, userId);
 
         Long newCategoryId = request.getCategoryId() == null ? budget.getCategoryId() : request.getCategoryId();
         String newBudgetMonth = request.getBudgetMonth() == null
@@ -101,8 +101,8 @@ public class MonthlyBudgetsServiceImpl extends ServiceImpl<MonthlyBudgetsMapper,
                 : normalizeBudgetMonth(request.getBudgetMonth());
 
         validateId(newCategoryId, "categoryId");
-        validateExpenseCategory(newCategoryId, request.getUserId());
-        checkDuplicateBudget(request.getUserId(), newCategoryId, newBudgetMonth, id);
+        validateExpenseCategory(newCategoryId, userId);
+        checkDuplicateBudget(userId, newCategoryId, newBudgetMonth, id);
 
         if (request.getAmount() != null) {
             validateAmount(request.getAmount());
@@ -110,10 +110,10 @@ public class MonthlyBudgetsServiceImpl extends ServiceImpl<MonthlyBudgetsMapper,
         }
         budget.setCategoryId(newCategoryId);
         budget.setBudgetMonth(newBudgetMonth);
-        budget.setUpdateUser(request.getUserId());
+        budget.setUpdateUser(userId);
         budget.setUpdateTime(LocalDateTime.now());
         updateById(budget);
-        return getBudget(id, request.getUserId());
+        return getBudget(id, userId);
     }
 
     @Override

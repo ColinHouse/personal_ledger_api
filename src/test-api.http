@@ -1,5 +1,4 @@
 @baseUrl = http://localhost:9091
-@userId = 1
 @year = 2026
 @month = 5
 @budgetMonth = 2026-05
@@ -9,57 +8,76 @@
 @transactionId = 1
 @budgetId = 1
 
-# 请先执行新增接口，然后把返回的 id 手动填入下面变量。
-# 不要直接删除初始数据 id=1，因为可能正在被其他数据引用。
-# @newAccountId = 请手动替换为新增账户返回的id
-# @newExpenseCategoryId = 请手动替换为新增支出分类返回的id
-# @newIncomeCategoryId = 请手动替换为新增收入分类返回的id
-# @newTransactionId = 请手动替换为新增支出流水返回的id
-# @newIncomeTransactionId = 请手动替换为新增收入流水返回的id
-# @newBudgetId = 请手动替换为新增预算返回的id
-@newAccountId = 0
-@newExpenseCategoryId = 0
-@newIncomeCategoryId = 0
-@newTransactionId = 0
-@newIncomeTransactionId = 0
-@newBudgetId = 0
+# 在 IntelliJ HTTP Client 中按顺序执行。仅使用本机演示库。
+# 登录后自动保存 token，新增后自动保存 ID。清理请求只引用本次创建的记录。
+# 若有请求失败，请先检查响应，再执行依赖它的请求。
+
+### 未登录访问记账接口，预期 401
+GET {{baseUrl}}/api/ledger/accounts/list
 
 
-### Part 0：健康检查 / 示例请求
+### Part 0：Auth 注册和登录
 
-### Health 1. 服务连通性示例：查询账户列表
-GET {{baseUrl}}/api/ledger/accounts/list?userId={{userId}}
+### Auth 1. 注册（重复执行会返回 409 用户名已存在）
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
 
+{
+  "username": "taro",
+  "password": "taro1234"
+}
+
+### Auth 2. 登录示例账号，保存 JWT
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "username": "demo",
+  "password": "demo1234"
+}
+
+> {%
+    client.global.clear("ledgerToken");
+    ["newAccountId", "newExpenseCategoryId", "newIncomeCategoryId", "newTransactionId", "newIncomeTransactionId", "newBudgetId"].forEach(key => client.global.clear(key));
+    client.assert(response.status === 200, "请先用演示账号登录");
+    client.global.set("ledgerToken", response.body.data.token);
+%}
 
 ### Part 1：Statistics 统计接口
 
 ### Statistics 1. 月度收入支出汇总
-GET {{baseUrl}}/api/ledger/statistics/monthly-summary?userId={{userId}}&year={{year}}&month={{month}}
+GET {{baseUrl}}/api/ledger/statistics/monthly-summary?year={{year}}&month={{month}}
+Authorization: Bearer {{ledgerToken}}
 
 ### Statistics 2. 分类支出汇总
-GET {{baseUrl}}/api/ledger/statistics/category-expenses?userId={{userId}}&year={{year}}&month={{month}}
+GET {{baseUrl}}/api/ledger/statistics/category-expenses?year={{year}}&month={{month}}
+Authorization: Bearer {{ledgerToken}}
 
 ### Statistics 3. 账户余额计算
-GET {{baseUrl}}/api/ledger/statistics/account-balances?userId={{userId}}
+GET {{baseUrl}}/api/ledger/statistics/account-balances
+Authorization: Bearer {{ledgerToken}}
 
 ### Statistics 4. 预算使用情况
-GET {{baseUrl}}/api/ledger/statistics/budget-usages?userId={{userId}}&budgetMonth={{budgetMonth}}
+GET {{baseUrl}}/api/ledger/statistics/budget-usages?budgetMonth={{budgetMonth}}
+Authorization: Bearer {{ledgerToken}}
 
 
 ### Part 2：Accounts 账户接口
 
 ### Accounts 1. 查询账户列表
-GET {{baseUrl}}/api/ledger/accounts/list?userId={{userId}}
+GET {{baseUrl}}/api/ledger/accounts/list
+Authorization: Bearer {{ledgerToken}}
 
 ### Accounts 2. 查询账户详情
-GET {{baseUrl}}/api/ledger/accounts/detail/{{accountId}}?userId={{userId}}
+GET {{baseUrl}}/api/ledger/accounts/detail/{{accountId}}
+Authorization: Bearer {{ledgerToken}}
 
 ### Accounts 3. 新增测试账户
 POST {{baseUrl}}/api/ledger/accounts/add
+Authorization: Bearer {{ledgerToken}}
 Content-Type: application/json
 
 {
-  "userId": {{userId}},
   "name": "测试现金账户-{{$timestamp}}",
   "type": "CASH",
   "initialBalance": 10000.00,
@@ -67,15 +85,22 @@ Content-Type: application/json
   "remark": "HTTP Client 测试账户"
 }
 
-### Accounts 4. 查询新增账户详情：请先执行新增接口，然后把返回的 id 手动填入 @newAccountId
-GET {{baseUrl}}/api/ledger/accounts/detail/{{newAccountId}}?userId={{userId}}
+> {%
+    client.global.clear("newAccountId");
+    client.assert(response.status === 200, "新增失败");
+    client.global.set("newAccountId", String(response.body.data.id));
+%}
 
-### Accounts 5. 修改测试账户：请先执行新增接口，然后把返回的 id 手动填入 @newAccountId
+### Accounts 4. 查询新增账户详情
+GET {{baseUrl}}/api/ledger/accounts/detail/{{newAccountId}}
+Authorization: Bearer {{ledgerToken}}
+
+### Accounts 5. 修改测试账户
 POST {{baseUrl}}/api/ledger/accounts/update/{{newAccountId}}
+Authorization: Bearer {{ledgerToken}}
 Content-Type: application/json
 
 {
-  "userId": {{userId}},
   "name": "测试现金账户-更新-{{$timestamp}}",
   "type": "CASH",
   "initialBalance": 12000.00,
@@ -83,30 +108,30 @@ Content-Type: application/json
   "remark": "HTTP Client 测试账户更新"
 }
 
-### Accounts 6. 删除测试账户：请先执行新增接口，然后把返回的 id 手动填入 @newAccountId；删除前先清理关联预算、流水、分类
-POST {{baseUrl}}/api/ledger/accounts/delete/{{newAccountId}}?userId={{userId}}
-
-
 ### Part 3：Categories 分类接口
 
 ### Categories 1. 查询分类列表
-GET {{baseUrl}}/api/ledger/categories/list?userId={{userId}}
+GET {{baseUrl}}/api/ledger/categories/list
+Authorization: Bearer {{ledgerToken}}
 
 ### Categories 2. 查询支出分类列表
-GET {{baseUrl}}/api/ledger/categories/list?userId={{userId}}&type=EXPENSE
+GET {{baseUrl}}/api/ledger/categories/list?type=EXPENSE
+Authorization: Bearer {{ledgerToken}}
 
 ### Categories 3. 查询收入分类列表
-GET {{baseUrl}}/api/ledger/categories/list?userId={{userId}}&type=INCOME
+GET {{baseUrl}}/api/ledger/categories/list?type=INCOME
+Authorization: Bearer {{ledgerToken}}
 
 ### Categories 4. 查询分类详情
-GET {{baseUrl}}/api/ledger/categories/detail/{{categoryId}}?userId={{userId}}
+GET {{baseUrl}}/api/ledger/categories/detail/{{categoryId}}
+Authorization: Bearer {{ledgerToken}}
 
 ### Categories 5. 新增测试支出分类
 POST {{baseUrl}}/api/ledger/categories/add
+Authorization: Bearer {{ledgerToken}}
 Content-Type: application/json
 
 {
-  "userId": {{userId}},
   "name": "测试食费分类-{{$timestamp}}",
   "type": "EXPENSE",
   "icon": "food",
@@ -114,12 +139,18 @@ Content-Type: application/json
   "remark": "HTTP Client 测试支出分类"
 }
 
+> {%
+    client.global.clear("newExpenseCategoryId");
+    client.assert(response.status === 200, "新增失败");
+    client.global.set("newExpenseCategoryId", String(response.body.data.id));
+%}
+
 ### Categories 6. 新增测试收入分类
 POST {{baseUrl}}/api/ledger/categories/add
+Authorization: Bearer {{ledgerToken}}
 Content-Type: application/json
 
 {
-  "userId": {{userId}},
   "name": "测试工资分类-{{$timestamp}}",
   "type": "INCOME",
   "icon": "salary",
@@ -127,18 +158,26 @@ Content-Type: application/json
   "remark": "HTTP Client 测试收入分类"
 }
 
-### Categories 7. 查询新增支出分类详情：请先执行新增接口，然后把返回的 id 手动填入 @newExpenseCategoryId
-GET {{baseUrl}}/api/ledger/categories/detail/{{newExpenseCategoryId}}?userId={{userId}}
+> {%
+    client.global.clear("newIncomeCategoryId");
+    client.assert(response.status === 200, "新增失败");
+    client.global.set("newIncomeCategoryId", String(response.body.data.id));
+%}
 
-### Categories 8. 查询新增收入分类详情：请先执行新增接口，然后把返回的 id 手动填入 @newIncomeCategoryId
-GET {{baseUrl}}/api/ledger/categories/detail/{{newIncomeCategoryId}}?userId={{userId}}
+### Categories 7. 查询新增支出分类详情
+GET {{baseUrl}}/api/ledger/categories/detail/{{newExpenseCategoryId}}
+Authorization: Bearer {{ledgerToken}}
 
-### Categories 9. 修改测试支出分类：请先执行新增接口，然后把返回的 id 手动填入 @newExpenseCategoryId
+### Categories 8. 查询新增收入分类详情
+GET {{baseUrl}}/api/ledger/categories/detail/{{newIncomeCategoryId}}
+Authorization: Bearer {{ledgerToken}}
+
+### Categories 9. 修改测试支出分类
 POST {{baseUrl}}/api/ledger/categories/update/{{newExpenseCategoryId}}
+Authorization: Bearer {{ledgerToken}}
 Content-Type: application/json
 
 {
-  "userId": {{userId}},
   "name": "测试食费分类-更新-{{$timestamp}}",
   "type": "EXPENSE",
   "icon": "food",
@@ -146,12 +185,12 @@ Content-Type: application/json
   "remark": "HTTP Client 测试支出分类更新"
 }
 
-### Categories 10. 修改测试收入分类：请先执行新增接口，然后把返回的 id 手动填入 @newIncomeCategoryId
+### Categories 10. 修改测试收入分类
 POST {{baseUrl}}/api/ledger/categories/update/{{newIncomeCategoryId}}
+Authorization: Bearer {{ledgerToken}}
 Content-Type: application/json
 
 {
-  "userId": {{userId}},
   "name": "测试工资分类-更新-{{$timestamp}}",
   "type": "INCOME",
   "icon": "salary",
@@ -159,30 +198,26 @@ Content-Type: application/json
   "remark": "HTTP Client 测试收入分类更新"
 }
 
-### Categories 11. 删除测试支出分类：请先执行新增接口，然后把返回的 id 手动填入 @newExpenseCategoryId；删除前先删除关联预算和流水
-POST {{baseUrl}}/api/ledger/categories/delete/{{newExpenseCategoryId}}?userId={{userId}}
-
-### Categories 12. 删除测试收入分类：请先执行新增接口，然后把返回的 id 手动填入 @newIncomeCategoryId；删除前先删除关联收入流水
-POST {{baseUrl}}/api/ledger/categories/delete/{{newIncomeCategoryId}}?userId={{userId}}
-
-
 ### Part 4：Transactions 流水接口
 
 ### Transactions 1. 分页/条件查询流水
-GET {{baseUrl}}/api/ledger/transactions/list?userId={{userId}}&pageNum=1&pageSize=10&startDate=2026-05-01&endDate=2026-05-31&type=EXPENSE&categoryId={{categoryId}}&accountId={{accountId}}
+GET {{baseUrl}}/api/ledger/transactions/list?pageNum=1&pageSize=10&startDate=2026-05-01&endDate=2026-05-31&type=EXPENSE&categoryId={{categoryId}}&accountId={{accountId}}
+Authorization: Bearer {{ledgerToken}}
 
 ### Transactions 2. 按关键词查询流水
-GET {{baseUrl}}/api/ledger/transactions/list?userId={{userId}}&pageNum=1&pageSize=10&keyword=午饭
+GET {{baseUrl}}/api/ledger/transactions/list?pageNum=1&pageSize=10&keyword=昼食
+Authorization: Bearer {{ledgerToken}}
 
 ### Transactions 3. 查询流水详情
-GET {{baseUrl}}/api/ledger/transactions/detail/{{transactionId}}?userId={{userId}}
+GET {{baseUrl}}/api/ledger/transactions/detail/{{transactionId}}
+Authorization: Bearer {{ledgerToken}}
 
-### Transactions 4. 新增测试支出流水：请先创建测试账户和测试支出分类，并填入 @newAccountId、@newExpenseCategoryId
+### Transactions 4. 新增测试支出流水
 POST {{baseUrl}}/api/ledger/transactions/add
+Authorization: Bearer {{ledgerToken}}
 Content-Type: application/json
 
 {
-  "userId": {{userId}},
   "accountId": {{newAccountId}},
   "categoryId": {{newExpenseCategoryId}},
   "type": "EXPENSE",
@@ -191,12 +226,18 @@ Content-Type: application/json
   "description": "测试午饭流水-{{$timestamp}}"
 }
 
-### Transactions 5. 新增测试收入流水：请先创建测试账户和测试收入分类，并填入 @newAccountId、@newIncomeCategoryId
+> {%
+    client.global.clear("newTransactionId");
+    client.assert(response.status === 200, "新增失败");
+    client.global.set("newTransactionId", String(response.body.data));
+%}
+
+### Transactions 5. 新增测试收入流水
 POST {{baseUrl}}/api/ledger/transactions/add
+Authorization: Bearer {{ledgerToken}}
 Content-Type: application/json
 
 {
-  "userId": {{userId}},
   "accountId": {{newAccountId}},
   "categoryId": {{newIncomeCategoryId}},
   "type": "INCOME",
@@ -205,18 +246,26 @@ Content-Type: application/json
   "description": "测试工资流水-{{$timestamp}}"
 }
 
-### Transactions 6. 查询新增支出流水详情：请先执行新增接口，然后把返回的 id 手动填入 @newTransactionId
-GET {{baseUrl}}/api/ledger/transactions/detail/{{newTransactionId}}?userId={{userId}}
+> {%
+    client.global.clear("newIncomeTransactionId");
+    client.assert(response.status === 200, "新增失败");
+    client.global.set("newIncomeTransactionId", String(response.body.data));
+%}
 
-### Transactions 7. 查询新增收入流水详情：请先执行新增接口，然后把返回的 id 手动填入 @newIncomeTransactionId
-GET {{baseUrl}}/api/ledger/transactions/detail/{{newIncomeTransactionId}}?userId={{userId}}
+### Transactions 6. 查询新增支出流水详情
+GET {{baseUrl}}/api/ledger/transactions/detail/{{newTransactionId}}
+Authorization: Bearer {{ledgerToken}}
 
-### Transactions 8. 修改测试支出流水：请先执行新增接口，然后把返回的 id 手动填入 @newTransactionId
+### Transactions 7. 查询新增收入流水详情
+GET {{baseUrl}}/api/ledger/transactions/detail/{{newIncomeTransactionId}}
+Authorization: Bearer {{ledgerToken}}
+
+### Transactions 8. 修改测试支出流水
 POST {{baseUrl}}/api/ledger/transactions/update/{{newTransactionId}}
+Authorization: Bearer {{ledgerToken}}
 Content-Type: application/json
 
 {
-  "userId": {{userId}},
   "accountId": {{newAccountId}},
   "categoryId": {{newExpenseCategoryId}},
   "type": "EXPENSE",
@@ -225,12 +274,12 @@ Content-Type: application/json
   "description": "测试午饭流水更新-{{$timestamp}}"
 }
 
-### Transactions 9. 修改测试收入流水：请先执行新增接口，然后把返回的 id 手动填入 @newIncomeTransactionId
+### Transactions 9. 修改测试收入流水
 POST {{baseUrl}}/api/ledger/transactions/update/{{newIncomeTransactionId}}
+Authorization: Bearer {{ledgerToken}}
 Content-Type: application/json
 
 {
-  "userId": {{userId}},
   "accountId": {{newAccountId}},
   "categoryId": {{newIncomeCategoryId}},
   "type": "INCOME",
@@ -239,79 +288,60 @@ Content-Type: application/json
   "description": "测试工资流水更新-{{$timestamp}}"
 }
 
-### Transactions 10. 删除测试支出流水：请先执行新增接口，然后把返回的 id 手动填入 @newTransactionId
-POST {{baseUrl}}/api/ledger/transactions/delete/{{newTransactionId}}?userId={{userId}}
-
-### Transactions 11. 删除测试收入流水：请先执行新增接口，然后把返回的 id 手动填入 @newIncomeTransactionId
-POST {{baseUrl}}/api/ledger/transactions/delete/{{newIncomeTransactionId}}?userId={{userId}}
-
-
 ### Part 5：Budgets 预算接口
 
 ### Budgets 1. 查询预算列表
-GET {{baseUrl}}/api/ledger/budgets/list?userId={{userId}}&budgetMonth={{budgetMonth}}
+GET {{baseUrl}}/api/ledger/budgets/list?budgetMonth={{budgetMonth}}
+Authorization: Bearer {{ledgerToken}}
 
 ### Budgets 2. 查询预算详情
-GET {{baseUrl}}/api/ledger/budgets/detail/{{budgetId}}?userId={{userId}}
+GET {{baseUrl}}/api/ledger/budgets/detail/{{budgetId}}
+Authorization: Bearer {{ledgerToken}}
 
-### Budgets 3. 新增测试预算：预算只能绑定 EXPENSE 类型分类，请先填入 @newExpenseCategoryId
+### Budgets 3. 新增测试预算：预算只能绑定 EXPENSE 类型分类
 POST {{baseUrl}}/api/ledger/budgets/add
+Authorization: Bearer {{ledgerToken}}
 Content-Type: application/json
 
 {
-  "userId": {{userId}},
   "categoryId": {{newExpenseCategoryId}},
   "budgetMonth": "{{budgetMonth}}",
   "amount": 50000.00
 }
 
-### Budgets 4. 查询新增预算详情：请先执行新增接口，然后把返回的 id 手动填入 @newBudgetId
-GET {{baseUrl}}/api/ledger/budgets/detail/{{newBudgetId}}?userId={{userId}}
+> {%
+    client.global.clear("newBudgetId");
+    client.assert(response.status === 200, "新增失败");
+    client.global.set("newBudgetId", String(response.body.data.id));
+%}
 
-### Budgets 5. 修改测试预算：请先执行新增接口，然后把返回的 id 手动填入 @newBudgetId
+### Budgets 4. 查询新增预算详情
+GET {{baseUrl}}/api/ledger/budgets/detail/{{newBudgetId}}
+Authorization: Bearer {{ledgerToken}}
+
+### Budgets 5. 修改测试预算
 POST {{baseUrl}}/api/ledger/budgets/update/{{newBudgetId}}
+Authorization: Bearer {{ledgerToken}}
 Content-Type: application/json
 
 {
-  "userId": {{userId}},
   "categoryId": {{newExpenseCategoryId}},
   "budgetMonth": "{{budgetMonth}}",
   "amount": 60000.00
 }
 
-### Budgets 6. 删除测试预算：请先执行新增接口，然后把返回的 id 手动填入 @newBudgetId
-POST {{baseUrl}}/api/ledger/budgets/delete/{{newBudgetId}}?userId={{userId}}
-
-### Cleanup 1. 完整清理测试数据：先删除预算
-POST {{baseUrl}}/api/ledger/budgets/delete/{{newBudgetId}}?userId={{userId}}
-
-### Cleanup 2. 完整清理测试数据：再删除支出流水
-POST {{baseUrl}}/api/ledger/transactions/delete/{{newTransactionId}}?userId={{userId}}
-
-### Cleanup 3. 完整清理测试数据：再删除收入流水
-POST {{baseUrl}}/api/ledger/transactions/delete/{{newIncomeTransactionId}}?userId={{userId}}
-
-### Cleanup 4. 完整清理测试数据：再删除支出分类
-POST {{baseUrl}}/api/ledger/categories/delete/{{newExpenseCategoryId}}?userId={{userId}}
-
-### Cleanup 5. 完整清理测试数据：再删除收入分类
-POST {{baseUrl}}/api/ledger/categories/delete/{{newIncomeCategoryId}}?userId={{userId}}
-
-### Cleanup 6. 完整清理测试数据：最后删除账户
-POST {{baseUrl}}/api/ledger/accounts/delete/{{newAccountId}}?userId={{userId}}
-
-
 ### Part 6：异常测试接口
 
-### Error 1. userId 缺失
+### Error 1. 无效 token，预期 401
 GET {{baseUrl}}/api/ledger/accounts/list
+Authorization: Bearer invalid
 
 ### Error 2. amount 为负数
 POST {{baseUrl}}/api/ledger/transactions/add
+Authorization: Bearer {{ledgerToken}}
 Content-Type: application/json
 
 {
-  "userId": {{userId}},
   "accountId": {{accountId}},
   "categoryId": {{categoryId}},
   "type": "EXPENSE",
@@ -322,10 +352,10 @@ Content-Type: application/json
 
 ### Error 3. type 非法
 POST {{baseUrl}}/api/ledger/transactions/add
+Authorization: Bearer {{ledgerToken}}
 Content-Type: application/json
 
 {
-  "userId": {{userId}},
   "accountId": {{accountId}},
   "categoryId": {{categoryId}},
   "type": "OTHER",
@@ -336,10 +366,10 @@ Content-Type: application/json
 
 ### Error 4. 流水 type 和分类 type 不一致：这里故意用 INCOME + 支出分类
 POST {{baseUrl}}/api/ledger/transactions/add
+Authorization: Bearer {{ledgerToken}}
 Content-Type: application/json
 
 {
-  "userId": {{userId}},
   "accountId": {{accountId}},
   "categoryId": {{categoryId}},
   "type": "INCOME",
@@ -349,24 +379,55 @@ Content-Type: application/json
 }
 
 ### Error 5. 删除不存在的数据
-POST {{baseUrl}}/api/ledger/transactions/delete/999999999?userId={{userId}}
+POST {{baseUrl}}/api/ledger/transactions/delete/999999999
+Authorization: Bearer {{ledgerToken}}
 
 ### Error 6. 查询不存在的数据
-GET {{baseUrl}}/api/ledger/transactions/detail/999999999?userId={{userId}}
+GET {{baseUrl}}/api/ledger/transactions/detail/999999999
+Authorization: Bearer {{ledgerToken}}
 
 ### Error 7. budgetMonth 格式错误
-GET {{baseUrl}}/api/ledger/budgets/list?userId={{userId}}&budgetMonth=2026/05
+GET {{baseUrl}}/api/ledger/budgets/list?budgetMonth=2026/05
+Authorization: Bearer {{ledgerToken}}
 
 ### Error 8. pageNum/pageSize 非法
-GET {{baseUrl}}/api/ledger/transactions/list?userId={{userId}}&pageNum=0&pageSize=0
+GET {{baseUrl}}/api/ledger/transactions/list?pageNum=0&pageSize=0
+Authorization: Bearer {{ledgerToken}}
 
-### Error 9. 预算绑定收入分类：预算只能绑定 EXPENSE 类型分类，请先填入 @newIncomeCategoryId
+### Error 9. 预算绑定收入分类：预算只能绑定 EXPENSE 类型分类
 POST {{baseUrl}}/api/ledger/budgets/add
+Authorization: Bearer {{ledgerToken}}
 Content-Type: application/json
 
 {
-  "userId": {{userId}},
   "categoryId": {{newIncomeCategoryId}},
   "budgetMonth": "{{budgetMonth}}",
   "amount": 50000.00
 }
+
+
+### Part 7：清理本次创建的测试数据
+
+### Cleanup 1. 完整清理测试数据：先删除预算
+POST {{baseUrl}}/api/ledger/budgets/delete/{{newBudgetId}}
+Authorization: Bearer {{ledgerToken}}
+
+### Cleanup 2. 完整清理测试数据：再删除支出流水
+POST {{baseUrl}}/api/ledger/transactions/delete/{{newTransactionId}}
+Authorization: Bearer {{ledgerToken}}
+
+### Cleanup 3. 完整清理测试数据：再删除收入流水
+POST {{baseUrl}}/api/ledger/transactions/delete/{{newIncomeTransactionId}}
+Authorization: Bearer {{ledgerToken}}
+
+### Cleanup 4. 完整清理测试数据：再删除支出分类
+POST {{baseUrl}}/api/ledger/categories/delete/{{newExpenseCategoryId}}
+Authorization: Bearer {{ledgerToken}}
+
+### Cleanup 5. 完整清理测试数据：再删除收入分类
+POST {{baseUrl}}/api/ledger/categories/delete/{{newIncomeCategoryId}}
+Authorization: Bearer {{ledgerToken}}
+
+### Cleanup 6. 完整清理测试数据：最后删除账户
+POST {{baseUrl}}/api/ledger/accounts/delete/{{newAccountId}}
+Authorization: Bearer {{ledgerToken}}

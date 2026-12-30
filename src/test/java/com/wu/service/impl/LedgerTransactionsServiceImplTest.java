@@ -57,7 +57,6 @@ class LedgerTransactionsServiceImplTest {
     @Test
     void createTransaction_shouldSaveAndReturnId_whenRequestIsValid() {
         LedgerTransactionsCreateRequestDto request = new LedgerTransactionsCreateRequestDto();
-        request.setUserId(1L);
         request.setAccountId(10L);
         request.setCategoryId(20L);
         request.setType("EXPENSE");
@@ -85,7 +84,7 @@ class LedgerTransactionsServiceImplTest {
             return 1;
         });
 
-        Long id = ledgerTransactionsService.createTransaction(request);
+        Long id = ledgerTransactionsService.createTransaction(1L, request);
 
         ArgumentCaptor<LedgerTransactions> captor = ArgumentCaptor.forClass(LedgerTransactions.class);
         verify(ledgerTransactionsMapper).insert(captor.capture());
@@ -107,11 +106,10 @@ class LedgerTransactionsServiceImplTest {
     @Test
     void createTransaction_shouldThrowBusinessException_whenUserDoesNotExist() {
         LedgerTransactionsCreateRequestDto request = new LedgerTransactionsCreateRequestDto();
-        request.setUserId(999L);
 
         when(usersMapper.selectCount(any())).thenReturn(0L);
 
-        assertThatThrownBy(() -> ledgerTransactionsService.createTransaction(request))
+        assertThatThrownBy(() -> ledgerTransactionsService.createTransaction(999L, request))
                 .isInstanceOf(BusinessException.class)
                 .satisfies(exception -> {
                     BusinessException businessException = (BusinessException) exception;
@@ -125,7 +123,6 @@ class LedgerTransactionsServiceImplTest {
     @Test
     void createTransaction_shouldThrowBusinessException_whenCategoryTypeDoesNotMatch() {
         LedgerTransactionsCreateRequestDto request = new LedgerTransactionsCreateRequestDto();
-        request.setUserId(1L);
         request.setAccountId(10L);
         request.setCategoryId(20L);
         request.setType("INCOME");
@@ -147,7 +144,7 @@ class LedgerTransactionsServiceImplTest {
         when(accountsMapper.selectOne(any())).thenReturn(account);
         when(categoriesMapper.selectOne(any())).thenReturn(category);
 
-        assertThatThrownBy(() -> ledgerTransactionsService.createTransaction(request))
+        assertThatThrownBy(() -> ledgerTransactionsService.createTransaction(1L, request))
                 .isInstanceOf(BusinessException.class)
                 .satisfies(exception -> {
                     BusinessException businessException = (BusinessException) exception;

@@ -4,7 +4,6 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
@@ -13,10 +12,6 @@ import lombok.Data;
 @Data
 @Schema(description = "口座登録リクエスト。中文：新增账户请求")
 public class AccountsCreateRequestDto {
-
-    @Schema(description = "ユーザーID。中文：用户ID", example = "1")
-    @NotNull(message = "userId不能为空")
-    private Long userId;
 
     @Schema(description = "口座名。中文：账户名称", example = "現金")
     @NotBlank(message = "账户名称不能为空")

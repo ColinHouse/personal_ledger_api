@@ -3,7 +3,6 @@ package com.wu.dto.transactions;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
@@ -13,10 +12,6 @@ import lombok.Data;
 @Data
 @Schema(description = "収支記録更新リクエスト。中文：修改流水请求")
 public class LedgerTransactionsUpdateRequestDto {
-
-    @Schema(description = "ユーザーID。中文：用户ID", example = "1")
-    @NotNull(message = "userId不能为空")
-    private Long userId;
 
     @Schema(description = "口座ID。中文：账户ID", example = "1")
     private Long accountId;

@@ -64,18 +64,18 @@ public class CategoriesServiceImpl extends ServiceImpl<CategoriesMapper, Categor
     }
 
     @Override
-    public CategoriesVo createCategory(CategoriesCreateRequestDto request) {
+    public CategoriesVo createCategory(Long userId, CategoriesCreateRequestDto request) {
         if (request == null) {
             throw new IllegalArgumentException("request body is required");
         }
-        validateUserExists(request.getUserId());
+        validateUserExists(userId);
         String name = requireText(request.getName(), "name");
         String type = normalizeCategoryType(request.getType());
-        checkDuplicateCategory(request.getUserId(), name, type, null);
+        checkDuplicateCategory(userId, name, type, null);
 
         LocalDateTime now = LocalDateTime.now();
         Categories category = new Categories();
-        category.setUserId(request.getUserId());
+        category.setUserId(userId);
         category.setName(name);
         category.setType(type);
         category.setIcon(request.getIcon());
@@ -83,20 +83,19 @@ public class CategoriesServiceImpl extends ServiceImpl<CategoriesMapper, Categor
         category.setRemark(request.getRemark());
         category.setCreateTime(now);
         category.setUpdateTime(now);
-        category.setCreateUser(request.getUserId());
-        category.setUpdateUser(request.getUserId());
+        category.setCreateUser(userId);
+        category.setUpdateUser(userId);
         category.setIsDelete(NOT_DELETED);
         save(category);
         return toVo(category);
     }
 
     @Override
-    public CategoriesVo updateCategory(Long id, CategoriesUpdateRequestDto request) {
+    public CategoriesVo updateCategory(Long id, Long userId, CategoriesUpdateRequestDto request) {
         if (request == null) {
             throw new IllegalArgumentException("request body is required");
         }
-        validateUserId(request.getUserId());
-        Categories category = getActiveCategory(id, request.getUserId());
+        Categories category = getActiveCategory(id, userId);
 
         String newName = category.getName();
         String newType = category.getType();
@@ -106,7 +105,7 @@ public class CategoriesServiceImpl extends ServiceImpl<CategoriesMapper, Categor
         if (request.getType() != null) {
             newType = normalizeCategoryType(request.getType());
         }
-        checkDuplicateCategory(request.getUserId(), newName, newType, id);
+        checkDuplicateCategory(userId, newName, newType, id);
 
         category.setName(newName);
         category.setType(newType);
@@ -119,7 +118,7 @@ public class CategoriesServiceImpl extends ServiceImpl<CategoriesMapper, Categor
         if (request.getRemark() != null) {
             category.setRemark(request.getRemark());
         }
-        category.setUpdateUser(request.getUserId());
+        category.setUpdateUser(userId);
         category.setUpdateTime(LocalDateTime.now());
         updateById(category);
         return toVo(category);

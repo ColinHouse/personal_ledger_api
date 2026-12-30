@@ -15,10 +15,6 @@ import lombok.Data;
 @Schema(description = "収支記録登録リクエスト。中文：新增流水请求")
 public class LedgerTransactionsCreateRequestDto {
 
-    @Schema(description = "ユーザーID。中文：用户ID", example = "1")
-    @NotNull(message = "userId不能为空")
-    private Long userId;
-
     @Schema(description = "口座ID。中文：账户ID", example = "1")
     @NotNull(message = "accountId不能为空")
     private Long accountId;

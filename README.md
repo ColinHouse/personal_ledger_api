@@ -1,9 +1,15 @@
 # Personal Ledger API
 
-Personal Ledger API は、個人の収入・支出を管理するためのシンプルなバックエンド API です。  
-口座、カテゴリ、取引記録、月別予算を管理し、月ごとの収支や予算使用状況を確認できます。
+Java 17 と Spring Boot で開発した家計簿の REST API です。口座、カテゴリ、取引、月別予算を管理し、月次収支やカテゴリごとの予算残額を確認できます。
 
-このプロジェクトは、Spring Boot と MyBatis Plus を使って、基本的な CRUD、条件検索、集計 SQL、例外処理、Swagger API ドキュメントを学ぶために作成しました。
+たとえば、5 月の食費予算が 50,000 円で、850 円と 1,200 円の支出を記録した場合、残額は **47,950 円** です。初期データでこの例を [Swagger UI](http://localhost:9091/swagger-ui.html) から試せます。
+
+## 認証とデータの分離
+
+- 登録時にパスワードを BCrypt でハッシュ化します。ログインすると、有効期間が 2 時間の JWT を発行します。
+- 家計簿の全 24 エンドポイントで Spring Security が署名と有効期限を検証します。`@CurrentUserId` で検証済みの JWT からユーザー ID を取得し、Service に渡します。
+- 利用者が URL や JSON で `userId` を指定しても、操作対象のユーザーは変わりません。取引に紐づける口座・カテゴリや、月別予算のカテゴリも同じユーザーに属するか確認します。
+- 未認証・期限切れは HTTP 401、他のユーザーの明細を指定した場合は、存在しない明細と同じ HTTP 404 を返します。
 
 ## 技術スタック
 
@@ -11,7 +17,8 @@ Personal Ledger API は、個人の収入・支出を管理するためのシン
 | --- | --- |
 | 言語 | Java 17 |
 | フレームワーク | Spring Boot 3 |
-| ORM | MyBatis Plus |
+| データアクセス | MyBatis-Plus |
+| 認証 | Spring Security / JWT |
 | データベース | MySQL |
 | バリデーション | Spring Validation |
 | API ドキュメント | springdoc-openapi / Swagger UI |
@@ -24,7 +31,7 @@ Personal Ledger API は、個人の収入・支出を管理するためのシン
 
 | テーブル名 | 役割 |
 | --- | --- |
-| users | ユーザー情報を管理します。現在はログイン機能なしで、userId をリクエストで渡します。 |
+| users | ユーザー名とパスワードのハッシュを管理します。 |
 | accounts | 現金、銀行口座、クレジットカード、電子マネーなどの口座を管理します。 |
 | categories | 収入・支出のカテゴリを管理します。例：給料、食費、交通費など。 |
 | ledger_transactions | 実際の収入・支出の記録を管理します。 |
@@ -42,37 +49,43 @@ Personal Ledger API は、個人の収入・支出を管理するためのシン
 
 ### 1. パスワードを設定する
 
-DB のパスワードはリポジトリに含めず、`.env` ファイルから読み込みます。
+DB のパスワードと JWT の署名鍵はリポジトリに含めず、`.env` ファイルから読み込みます。
 
 ```bash
 cp .env.example .env
 ```
 
-`.env` を開いて、`MYSQL_ROOT_PASSWORD` と `MYSQL_PASSWORD` に好きな値を設定してください。  
-ローカルのポート 3307 が使用中の場合は、`MYSQL_PORT` も変更してください。
+- `MYSQL_ROOT_PASSWORD` と `MYSQL_PASSWORD` には、それぞれ異なるパスワードを設定します。
+- `JWT_SECRET` には、`openssl rand -hex 32` などで生成したランダムな文字列を設定します。
+- ポートが使用中の場合は、`MYSQL_PORT`（既定値 3307）や `APP_PORT`（Compose での公開ポート、既定値 9091）を変更します。
 
 ### 2. 起動する
 
-アプリと MySQL をまとめて起動する場合：
+Docker Compose でアプリと MySQL をまとめて起動します。
 
 ```bash
 docker compose up -d --build
 ```
 
-MySQL だけを Docker で起動し、アプリはローカルで動かす場合：
+アプリをローカルの JDK 17 で起動する場合は、代わりに次のコマンドを実行します。
 
 ```bash
-docker compose up -d mysql
+docker compose up -d --wait mysql
 ./mvnw spring-boot:run
 ```
 
-どちらの場合も、API は以下でアクセスできます。
+デモデータは新しい MySQL ボリュームを作成したときだけ登録されます。既存の DB に `users.password_hash` がない場合は、別の Compose プロジェクト名と未使用のポートで新規に起動してください。既存データを消す必要はありません。
 
-```text
-http://localhost:9091
-```
+### 3. Swagger UI で予算残額を確認する
 
-初回起動時に `userId=1` のデモ用データが登録されるので、Swagger UI からすぐに試せます。
+1. [Swagger UI](http://localhost:9091/swagger-ui.html) を開き、`POST /api/auth/login` の **Try it out** を選びます。
+2. ローカルデモ用の `{"username":"demo","password":"demo1234"}` を送信します。
+3. 返ってきた `data.token` の値だけを、画面上部の **Authorize** に貼り付けます。引用符と `Bearer` は不要です。
+4. `GET /api/ledger/statistics/budget-usages` で `budgetMonth` に `2026-05` を指定します。初期状態では食費の `usedAmount` が 2,050 円、`remainingAmount` が 47,950 円です。
+
+HTTP クライアントからは `Authorization: Bearer <token>` を付けます。[IntelliJ 用のリクエスト例](src/test-api.http) では、ログイン後にトークンを自動で保存します。OpenAPI 仕様は [こちら](http://localhost:9091/v3/api-docs) から確認できます。
+
+デモアカウントの認証情報は公開されています。Compose の接続先はローカルに限定しています。実際の家計データをデモに登録しないでください。
 
 ### DB の接続情報
 
@@ -85,94 +98,85 @@ http://localhost:9091
 
 ## API リスト
 
+### 認証
+
+| 機能 | Method | URL |
+| --- | --- | --- |
+| ユーザー登録 | POST | `/api/auth/register` |
+| ログイン | POST | `/api/auth/login` |
+
 ### 口座管理
 
 | 機能 | Method | URL |
 | --- | --- | --- |
-| 口座一覧 | GET | `/api/ledger/accounts/list?userId=1` |
-| 口座詳細 | GET | `/api/ledger/accounts/detail/{id}?userId=1` |
+| 口座一覧 | GET | `/api/ledger/accounts/list` |
+| 口座詳細 | GET | `/api/ledger/accounts/detail/{id}` |
 | 口座登録 | POST | `/api/ledger/accounts/add` |
 | 口座更新 | POST | `/api/ledger/accounts/update/{id}` |
-| 口座削除 | POST | `/api/ledger/accounts/delete/{id}?userId=1` |
+| 口座削除 | POST | `/api/ledger/accounts/delete/{id}` |
 
 ### カテゴリ管理
 
 | 機能 | Method | URL |
 | --- | --- | --- |
-| カテゴリ一覧 | GET | `/api/ledger/categories/list?userId=1` |
-| 種別で検索 | GET | `/api/ledger/categories/list?userId=1&type=EXPENSE` |
-| カテゴリ詳細 | GET | `/api/ledger/categories/detail/{id}?userId=1` |
+| カテゴリ一覧 | GET | `/api/ledger/categories/list` |
+| 種別で検索 | GET | `/api/ledger/categories/list?type=EXPENSE` |
+| カテゴリ詳細 | GET | `/api/ledger/categories/detail/{id}` |
 | カテゴリ登録 | POST | `/api/ledger/categories/add` |
 | カテゴリ更新 | POST | `/api/ledger/categories/update/{id}` |
-| カテゴリ削除 | POST | `/api/ledger/categories/delete/{id}?userId=1` |
+| カテゴリ削除 | POST | `/api/ledger/categories/delete/{id}` |
 
-### 収支流水管理
+### 取引管理
 
 | 機能 | Method | URL |
 | --- | --- | --- |
-| 取引一覧・条件検索 | GET | `/api/ledger/transactions/list?userId=1&pageNum=1&pageSize=10` |
-| キーワード検索 | GET | `/api/ledger/transactions/list?userId=1&keyword=ランチ` |
-| 取引詳細 | GET | `/api/ledger/transactions/detail/{id}?userId=1` |
+| 取引一覧・条件検索 | GET | `/api/ledger/transactions/list?pageNum=1&pageSize=10` |
+| キーワード検索 | GET | `/api/ledger/transactions/list?keyword=昼食` |
+| 取引詳細 | GET | `/api/ledger/transactions/detail/{id}` |
 | 取引登録 | POST | `/api/ledger/transactions/add` |
 | 取引更新 | POST | `/api/ledger/transactions/update/{id}` |
-| 取引削除 | POST | `/api/ledger/transactions/delete/{id}?userId=1` |
+| 取引削除 | POST | `/api/ledger/transactions/delete/{id}` |
 
 ### 月別予算管理
 
 | 機能 | Method | URL |
 | --- | --- | --- |
-| 予算一覧 | GET | `/api/ledger/budgets/list?userId=1&budgetMonth=2026-05` |
-| 予算詳細 | GET | `/api/ledger/budgets/detail/{id}?userId=1` |
+| 予算一覧 | GET | `/api/ledger/budgets/list?budgetMonth=2026-05` |
+| 予算詳細 | GET | `/api/ledger/budgets/detail/{id}` |
 | 予算登録 | POST | `/api/ledger/budgets/add` |
 | 予算更新 | POST | `/api/ledger/budgets/update/{id}` |
-| 予算削除 | POST | `/api/ledger/budgets/delete/{id}?userId=1` |
+| 予算削除 | POST | `/api/ledger/budgets/delete/{id}` |
 
 ### 統計
 
 | 機能 | Method | URL |
 | --- | --- | --- |
-| 月別収支サマリー | GET | `/api/ledger/statistics/monthly-summary?userId=1&year=2026&month=5` |
-| カテゴリ別支出サマリー | GET | `/api/ledger/statistics/category-expenses?userId=1&year=2026&month=5` |
-| 口座残高一覧 | GET | `/api/ledger/statistics/account-balances?userId=1` |
-| 予算使用状況 | GET | `/api/ledger/statistics/budget-usages?userId=1&budgetMonth=2026-05` |
+| 月別収支サマリー | GET | `/api/ledger/statistics/monthly-summary?year=2026&month=5` |
+| カテゴリ別支出サマリー | GET | `/api/ledger/statistics/category-expenses?year=2026&month=5` |
+| 口座残高一覧 | GET | `/api/ledger/statistics/account-balances` |
+| 予算使用状況 | GET | `/api/ledger/statistics/budget-usages?budgetMonth=2026-05` |
 
-## Swagger アクセス先
+## テスト
 
-```text
-http://localhost:9091/swagger-ui.html
+JDK 17 で以下を実行します。通常のテストでは MySQL の起動は不要です。
+
+```bash
+./mvnw test
 ```
 
-もし上の URL で開けない場合は、以下も確認します。
+データ分離の結合テストでは、実際の MySQL と Spring Security を使用します。`.env` を設定してから実行してください。
 
-```text
-http://localhost:9091/swagger-ui/index.html
+```bash
+docker compose up -d --wait mysql
+./mvnw -Dtest=LedgerIsolationIT test
 ```
 
-OpenAPI JSON：
+2 人のユーザーが同じ日に食費としてそれぞれ 550 円と 1,200 円を記録します。他人の明細の参照・更新・削除、別の利用者の口座やカテゴリの指定が拒否されること、ページ検索や月次集計が混在しないことを確認します。
 
-```text
-http://localhost:9091/v3/api-docs
-```
+予算のテストでは、支出がない場合に予算全額が残り、翌月の取引が今月の支出に含まれないことも確認します。テストデータはトランザクションのロールバックで破棄します。
 
-## 工夫した点
+## 設計上の工夫
 
-- Controller、Service、Mapper、DTO、VO に分けて、役割を分かりやすくしました。
-- すべてのレスポンスを `AjaxResult` で統一しました。
-- Service 層で業務チェックを行い、エラー時は `BusinessException` を投げるようにしました。
-- `GlobalExceptionHandler` を使って、エラー応答の形式を統一しました。HTTP ステータスも内容に合わせて返します（例：存在しない場合は 404、重複は 409）。
-- 削除は `is_delete` を使った論理削除にしました。ただし、予算は履歴を残す必要のない設定データなので物理削除にしています。
-- 取引一覧では、日付、タイプ、口座、カテゴリ、キーワードで検索できるようにしました。
-- 統計機能では、MySQL の集計 SQL を使って月別収支、カテゴリ別支出、口座残高、予算使用状況を取得しています。
-- Swagger UI を追加して、ブラウザから API を確認・実行できるようにしました。
-- Docker を使って MySQL を簡単に起動できるようにしました。
-- DB のパスワードは `.env` で管理し、アプリは root ではなく専用ユーザーで接続するようにしました。
-
-## 今後の改善点
-
-- ログイン機能を追加し、リクエストで `userId` を渡さなくてもよい形にしたいです。
-- JWT などを使って、ユーザーごとの認証・認可を実装したいです。
-- フロントエンドを追加して、ブラウザから家計簿を操作できるようにしたいです。
-- テストコードを増やして、Service 層の業務チェックをより安全にしたいです。
-- データ量が増えた場合に備えて、検索条件に合わせたインデックスを見直したいです。
-- 画像アップロードやレシート管理など、より実用的な機能も追加したいです。
-- 現在は小規模な学習用 API のため Redis は使っていませんが、将来キャッシュやランキングのような機能が必要になった場合は検討します。
+- 予算表を起点に取引を `LEFT JOIN` し、支出がない場合も予算全額を残額として返します。対象期間は月初以上・翌月初未満です。
+- 取引が残っている口座やカテゴリの削除は HTTP 409 で拒否します。過去の取引履歴を保持するために論理削除を使い、再登録が必要な予算のみ物理削除します。
+- 入力値とレスポンスを DTO・VO に分け、認証エラーを含めて `AjaxResult` 形式で返します。パスワードやそのハッシュはレスポンスに含めません。

@@ -13,10 +13,6 @@ import lombok.Data;
 @Schema(description = "月次予算登録リクエスト。中文：新增月度预算请求")
 public class MonthlyBudgetsCreateRequestDto {
 
-    @Schema(description = "ユーザーID。中文：用户ID", example = "1")
-    @NotNull(message = "userId不能为空")
-    private Long userId;
-
     @Schema(description = "支出カテゴリID。中文：支出分类ID", example = "3")
     @NotNull(message = "categoryId不能为空")
     private Long categoryId;

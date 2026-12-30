@@ -21,7 +21,15 @@ mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true
     auto-mapping-behavior: full
-    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 想看执行的 SQL 时，去掉下面的注释。日志里会出现金额和密码哈希，只能在本地用
+#logging:
+#  level:
+#    com.wu.mapper: debug
+
+jwt:
+  # 签名用的密钥，只放在服务器上。别人拿到它就能伪造 token
+  secret: ${JWT_SECRET}
 
 springdoc:
   api-docs:

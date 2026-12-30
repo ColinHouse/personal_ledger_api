@@ -8,10 +8,11 @@ services:
       MYSQL_HOST: mysql
       MYSQL_PORT: 3306
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?.env に設定してください（.env.example を参照）}
+      JWT_SECRET: ${JWT_SECRET:?.env に設定してください（.env.example を参照）}
       # 指定しないとコンテナは UTC になり、作成日時が9時間ずれる
       TZ: Asia/Tokyo
     ports:
-      - "9091:9091"
+      - "127.0.0.1:${APP_PORT:-9091}:9091"
     restart: unless-stopped
 
   mysql:

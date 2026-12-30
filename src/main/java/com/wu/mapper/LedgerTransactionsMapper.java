@@ -18,6 +18,7 @@ public interface LedgerTransactionsMapper extends BaseMapper<LedgerTransactions>
 
     IPage<LedgerTransactionsVo> selectTransactionPage(
             Page<LedgerTransactionsVo> page,
+            @Param("userId") Long userId,
             @Param("query") LedgerTransactionsQueryRequestDto query);
 
     LedgerTransactionsVo selectTransactionDetail(

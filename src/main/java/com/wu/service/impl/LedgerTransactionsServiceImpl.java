@@ -57,11 +57,11 @@ public class LedgerTransactionsServiceImpl extends ServiceImpl<LedgerTransaction
     private UsersMapper usersMapper;
 
     @Override
-    public PageResult<LedgerTransactionsVo> pageTransactions(LedgerTransactionsQueryRequestDto request) {
+    public PageResult<LedgerTransactionsVo> pageTransactions(Long userId, LedgerTransactionsQueryRequestDto request) {
         if (request == null) {
             throw new IllegalArgumentException("query request is required");
         }
-        validateUserExists(request.getUserId());
+        validateUserExists(userId);
         validateOptionalId(request.getAccountId(), "accountId");
         validateOptionalId(request.getCategoryId(), "categoryId");
         if (request.getStartDate() != null
@@ -83,7 +83,7 @@ public class LedgerTransactionsServiceImpl extends ServiceImpl<LedgerTransaction
         request.setPageSize(pageSize);
 
         Page<LedgerTransactionsVo> page = new Page<>(pageNum, pageSize);
-        IPage<LedgerTransactionsVo> resultPage = ledgerTransactionsMapper.selectTransactionPage(page, request);
+        IPage<LedgerTransactionsVo> resultPage = ledgerTransactionsMapper.selectTransactionPage(page, userId, request);
         return PageResult.of(resultPage);
     }
 
@@ -99,11 +99,11 @@ public class LedgerTransactionsServiceImpl extends ServiceImpl<LedgerTransaction
     }
 
     @Override
-    public Long createTransaction(LedgerTransactionsCreateRequestDto request) {
+    public Long createTransaction(Long userId, LedgerTransactionsCreateRequestDto request) {
         if (request == null) {
             throw new IllegalArgumentException("request body is required");
         }
-        validateUserExists(request.getUserId());
+        validateUserExists(userId);
         validateId(request.getAccountId(), "accountId");
         validateId(request.getCategoryId(), "categoryId");
         String type = normalizeTransactionType(request.getType());
@@ -112,12 +112,12 @@ public class LedgerTransactionsServiceImpl extends ServiceImpl<LedgerTransaction
             throw new IllegalArgumentException("transactionDate is required");
         }
         validateDescription(request.getDescription());
-        validateAccount(request.getAccountId(), request.getUserId());
-        validateCategory(request.getCategoryId(), request.getUserId(), type);
+        validateAccount(request.getAccountId(), userId);
+        validateCategory(request.getCategoryId(), userId, type);
 
         LocalDateTime now = LocalDateTime.now();
         LedgerTransactions transaction = new LedgerTransactions();
-        transaction.setUserId(request.getUserId());
+        transaction.setUserId(userId);
         transaction.setAccountId(request.getAccountId());
         transaction.setCategoryId(request.getCategoryId());
         transaction.setType(type);
@@ -126,19 +126,19 @@ public class LedgerTransactionsServiceImpl extends ServiceImpl<LedgerTransaction
         transaction.setDescription(request.getDescription());
         transaction.setCreateTime(now);
         transaction.setUpdateTime(now);
-        transaction.setCreateUser(request.getUserId());
-        transaction.setUpdateUser(request.getUserId());
+        transaction.setCreateUser(userId);
+        transaction.setUpdateUser(userId);
         transaction.setIsDelete(NOT_DELETED);
         save(transaction);
         return transaction.getId();
     }
 
     @Override
-    public void updateTransaction(Long id, LedgerTransactionsUpdateRequestDto request) {
+    public void updateTransaction(Long id, Long userId, LedgerTransactionsUpdateRequestDto request) {
         if (request == null) {
             throw new IllegalArgumentException("request body is required");
         }
-        LedgerTransactions transaction = getActiveTransaction(id, request.getUserId());
+        LedgerTransactions transaction = getActiveTransaction(id, userId);
 
         Long newAccountId = request.getAccountId() == null ? transaction.getAccountId() : request.getAccountId();
         Long newCategoryId = request.getCategoryId() == null ? transaction.getCategoryId() : request.getCategoryId();
@@ -148,8 +148,8 @@ public class LedgerTransactionsServiceImpl extends ServiceImpl<LedgerTransaction
 
         validateId(newAccountId, "accountId");
         validateId(newCategoryId, "categoryId");
-        validateAccount(newAccountId, request.getUserId());
-        validateCategory(newCategoryId, request.getUserId(), newType);
+        validateAccount(newAccountId, userId);
+        validateCategory(newCategoryId, userId, newType);
 
         if (request.getAmount() != null) {
             validateAmount(request.getAmount());
@@ -165,7 +165,7 @@ public class LedgerTransactionsServiceImpl extends ServiceImpl<LedgerTransaction
         transaction.setAccountId(newAccountId);
         transaction.setCategoryId(newCategoryId);
         transaction.setType(newType);
-        transaction.setUpdateUser(request.getUserId());
+        transaction.setUpdateUser(userId);
         transaction.setUpdateTime(LocalDateTime.now());
         updateById(transaction);
     }
