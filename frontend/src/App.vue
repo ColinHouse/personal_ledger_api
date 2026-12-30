@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
 import { BookOpen, Globe, LogOut } from '@lucide/vue'
-import { api, remember, session, type Session } from './api'
+import { api, demoLink, remember, session, type Session } from './api'
 import { tr, zh } from './language'
 import Login from './Login.vue'
 import Ledger from './Ledger.vue'
 
 const user = ref(session())
+const openSample = ref(demoLink && !user.value)
 const expired = ref(false)
 const aiConfigured = ref(false)
 
@@ -16,6 +17,7 @@ function login(next: Session) {
   expired.value = false
 }
 function logout(timedOut = false) {
+  openSample.value = false
   remember(null)
   user.value = null
   expired.value = timedOut
@@ -51,5 +53,5 @@ onUnmounted(() => window.removeEventListener('hibicho:expired', onExpiry))
     </div>
   </header>
   <Ledger v-if="user" :demo="user.demo" :ai-configured="aiConfigured" />
-  <Login v-else :expired="expired" @login="login" />
+  <Login v-else :expired="expired" :open-sample="openSample" @login="login" />
 </template>

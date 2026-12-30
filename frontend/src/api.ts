@@ -23,18 +23,30 @@ export type AgentReply = {
   draft: Draft | null
 }
 
-const storeKey = 'hibicho.session'
-export function session(): Session | null {
+// A shared demo link must never display or replace a personal login in the same tab.
+export const demoLink = new URLSearchParams(location.search).get('demo') === '1'
+const storeKey = demoLink ? 'hibicho.sample' : 'hibicho.session'
+function readSession(): Session | null {
   try {
     const parsed = JSON.parse(sessionStorage.getItem(storeKey) || 'null')
+    if (demoLink && parsed?.demo !== true) return null
     return typeof parsed?.token === 'string' && typeof parsed?.name === 'string' ? parsed : null
   } catch {
     return null
   }
 }
+let current = readSession()
+export function session(): Session | null {
+  return current
+}
 export function remember(next: Session | null) {
-  if (next) sessionStorage.setItem(storeKey, JSON.stringify(next))
-  else sessionStorage.removeItem(storeKey)
+  current = next
+  try {
+    if (next) sessionStorage.setItem(storeKey, JSON.stringify(next))
+    else sessionStorage.removeItem(storeKey)
+  } catch {
+    // Embedded PDF viewers may deny storage. Keep the session in memory until reload.
+  }
 }
 
 export class ApiError extends Error {

@@ -1,7 +1,11 @@
 import { ref, watchEffect } from 'vue'
 import { ApiError } from './api'
 
-export const zh = ref(localStorage.getItem('hibicho.lang') === 'zh')
+function prefersChinese() {
+  try { return localStorage.getItem('hibicho.lang') === 'zh' }
+  catch { return false }
+}
+export const zh = ref(prefersChinese())
 export const tr = (ja: string, cn: string) => zh.value ? cn : ja
 
 const words: Record<string, string> = {
@@ -25,7 +29,9 @@ export function errorText(error: unknown) {
   return tr('通信できませんでした。記録の有無を履歴でご確認ください。', '连接失败，请先查流水确认是否已入账。')
 }
 watchEffect(() => {
-  localStorage.setItem('hibicho.lang', zh.value ? 'zh' : 'ja')
+  const language = zh.value ? 'zh' : 'ja'
+  try { localStorage.setItem('hibicho.lang', language) }
+  catch { /* Language changes still work for the current page. */ }
   document.documentElement.lang = zh.value ? 'zh-CN' : 'ja'
   document.title = tr('日々帳 | 家計簿', '日々帳 | 记账本')
 })

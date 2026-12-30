@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import { ArrowUpRight, Check, LoaderCircle, Mic, Pencil, Send, Sparkle, Square } from '@lucide/vue'
-import { api, ApiError, yen, type AgentReply } from './api'
+import { api, ApiError, demoLink, yen, type AgentReply } from './api'
 import { direction, errorText, label, tr, zh } from './language'
 import { useSpeech } from './speech'
 
@@ -102,7 +102,8 @@ function localizedReport(message: string) {
     </div>
     <div class="chat-body">
       <div v-if="!question" class="welcome">
-        <div class="bubble">{{ tr('何を記録しましょうか？','今天想记点什么？') }}</div>
+        <div v-if="demoLink" class="bubble">{{ tr('2時間使えるサンプル家計簿です。下の例を選んでお試しください。','这是可体验 2 小时的示例账本。点击下方示例试试看。') }}</div>
+        <div v-else class="bubble">{{ tr('何を記録しましょうか？','今天想记点什么？') }}</div>
         <button v-for="example in examples" :key="example" class="example" :disabled="listening" @click="ask(example)">
           {{ example }}<ArrowUpRight :size="18" aria-hidden="true" />
         </button>

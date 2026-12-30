@@ -70,6 +70,9 @@ label input, select { width: 100%; min-height: 2.72rem; border-radius: .49rem; b
 .login .secondary:hover { background: #e6eff3; }
 .login .hint { text-align: center; margin: .42rem 0; }
 .login .link { margin-top: 1.05rem; }
+.sample { text-align: center; }
+.sample .main-action { margin-top: 1.25rem; }
+.sample .link { font-size: .92rem; }
 .toolbar { gap: 1.65rem; padding: 2.75rem .38rem 1.8rem; }
 .month { gap: 1.33rem; }
 .month span { font-size: 1.65rem; font-weight: 600; }

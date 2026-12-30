@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import { api, ApiError, type Session } from './api'
+import { computed, onMounted, ref } from 'vue'
+import { api, ApiError, demoLink, type Session } from './api'
 import { errorText, tr } from './language'
 
-defineProps<{ expired: boolean }>()
+const props = defineProps<{ expired: boolean; openSample: boolean }>()
 const emit = defineEmits<{login: [user: Session]}>()
 const username = ref('')
 const password = ref('')
@@ -34,17 +34,34 @@ async function enter(demo = false) {
     const { token } = await api<{token: string}>(demo ? 'auth/demo' : 'auth/login', demo ? {} : credentials)
     emit('login', { token, name: demo ? 'demo' : credentials.username, demo })
   } catch (cause) {
-    error.value = cause instanceof ApiError && cause.status === 409
-      ? tr('このユーザー名は使用済みです。', '此用户名已被使用。') : errorText(cause)
+    if (demo && (!(cause instanceof ApiError) || cause.status !== 429)) {
+      error.value = tr('デモを開けませんでした。少し待ってから、もう一度お試しください。', '暂时无法打开演示，请稍后重试。')
+    } else {
+      error.value = cause instanceof ApiError && cause.status === 409
+        ? tr('このユーザー名は使用済みです。', '此用户名已被使用。') : errorText(cause)
+    }
   } finally {
     busy.value = null
   }
 }
+onMounted(() => {
+  if (props.openSample) void enter(true)
+})
 </script>
 
 <template>
   <main class="entry-screen">
-    <form class="card login" @submit.prevent="enter()">
+    <section v-if="demoLink" class="card login sample" aria-live="polite">
+      <h1>{{ tr('サンプル家計簿', '示例账本') }}</h1>
+      <p v-if="busy" role="status" class="hint">{{ tr('専用の家計簿を準備しています…', '正在为你准备独立的示例账本…') }}</p>
+      <template v-else>
+        <p v-if="error" role="alert" class="error">{{ error }}</p>
+        <p v-else class="hint">{{ expired ? tr('体験時間が終了しました。新しい家計簿で再開できます。', '体验时间已到，可以重新打开一本示例账本。') : tr('デモを終了しました。','已退出演示。') }}</p>
+        <button type="button" class="main-action" @click="enter(true)">{{ tr('デモを試す','体验演示') }}</button>
+        <a class="link" href="/">{{ tr('通常版を開く', '打开普通版') }}</a>
+      </template>
+    </section>
+    <form v-else class="card login" @submit.prevent="enter()">
       <h1>{{ title }}</h1>
       <p v-if="expired" class="hint">{{ tr('有効期限が切れました。再度ログインしてください。', '登录已过期，请重新登录。') }}</p>
       <label>{{ tr('ユーザー名','用户名') }}
